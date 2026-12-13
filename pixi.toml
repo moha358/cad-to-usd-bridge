@@ -1,0 +1,22 @@
+[workspace]
+name = "cad-to-usd-bridge"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+
+[dependencies]
+python = "3.12.*"
+cadquery = "*"
+pytest = "*"
+
+[pypi-dependencies]
+usd-core = "*"
+cad-to-usd-bridge = { path = ".", editable = true }
+
+[tasks]
+smoke = "python scripts/smoke_test.py"
+gen-assets = "python scripts/gen_assets.py"
+gen-pairs = "python scripts/gen_revision_pairs.py"
+eval = "python scripts/eval_report.py"
+demo = "python scripts/make_demo.py"
+test = "pytest -q"
+convert = "cad2usd"

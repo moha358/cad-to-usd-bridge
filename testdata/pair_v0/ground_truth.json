@@ -1,0 +1,35 @@
+{
+  "note": "Ground truth by construction. Part identity across revisions is defined here, not by STEP ids.",
+  "unchanged": [
+    "Gearbox",
+    "Bearing@z=15",
+    "Bolt@(30,20)",
+    "Bolt@(30,-20)",
+    "Bolt@(-30,20)"
+  ],
+  "shape_changed": [
+    {
+      "Housing": "hole dia 16 -> 18"
+    }
+  ],
+  "renamed": [
+    {
+      "Shaft": "Shaft_Main"
+    }
+  ],
+  "moved": [
+    {
+      "Bearing@z=-25": "Bearing@z=-20"
+    }
+  ],
+  "deleted": [
+    "Bolt@(-30,-20)"
+  ],
+  "added": [
+    "Washer@(30,20,16.5)"
+  ],
+  "ambiguous_same_name": [
+    "Bearing (x2)",
+    "Bolt (x4 in A, x3 in B)"
+  ]
+}

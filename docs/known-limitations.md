@@ -1,0 +1,40 @@
+# Known limitations (v0.2 development)
+
+Two ways to convert:
+- `cad2usd INPUT -o OUT` — one-shot conversion (v0.1). No edit retention.
+- `cad2usd update INPUT -p MODEL.usda` — layered project with re-import and edit retention (v0.2).
+
+## Re-import and edit retention (`cad2usd update`)
+- **Measured only on synthetic revision pairs** generated with CadQuery (9 cases, [results](evaluation/results.md)). Real CAD revisions, real exporters' naming and real AP242 UUIDs are untested.
+- "No mis-inheritance" is a result on that finite test set, not a general guarantee.
+- Without persistent IDs, a member of a same-name group that **moved** is held, not kept (over-hold). A part moved to another parent is treated as removed + added (its edits are held).
+- Matching uses names, shape fingerprints (rounded global properties) and placements; a re-modelled part with the same look may not be recognised (then it is held, not mis-matched).
+- Persistent IDs: only AP242 `V4/V5_UUID_ATTRIBUTE` on occurrences (NAUO), read from the file text. Product-level UUIDs and PDM IDs are not used. A NAUO id that is not unique in the file is ignored (warning).
+- Edits are retained per occurrence prim. Edits inside instance prototypes, on faces, or on the generated `Prototypes`/`Looks` prims are not tracked.
+- Held edits are restored by hand (copy the spec from the quarantine layer); there is no command for it. Backups are kept but there is no restore command.
+- Settings (`--up-axis`, `--no-instancing`, deflections) are not stored in the project; pass the same ones on every update.
+- Only the edits on part occurrences were measured by the evaluation; edits on assemblies follow the same rules but are unmeasured.
+
+## Identity and naming (one-shot `cad2usd INPUT -o OUT`)
+- Prim names are the source names made USD-valid, with `_1`, `_2`… appended to duplicate siblings **in file order**. Deleting or reordering parts in a revised STEP can shift these names onto other parts. Use `cad2usd update` when edits must survive revisions.
+- The part records in `*.report.json` use XDE label entries, which are not stable across revisions either.
+
+## Geometry
+- Instancing follows **shared definitions in the STEP file** only. Identical parts that the file stores as separate products are not merged.
+- Sub-assemblies are expanded per occurrence (only leaf parts are instanced).
+- Empty occurrence names (CadQuery writes them for sub-assemblies) are replaced by the product name.
+- One mesh per part; faces are not split into subsets, and per-face colours are ignored (only part/occurrence colours are used).
+- No UVs, no LODs, no mesh repair. Tessellation is controlled only by linear and angular deflection.
+- B-Rep faces that fail to triangulate are skipped and reported as warnings.
+
+## Input and output
+- Input: STEP only (read by OCCT 7.9.3). AP242 PMI, metadata properties, layers and validation properties are not converted.
+- Units: output is always millimetres (`metersPerUnit = 0.001`).
+- Colours are converted to linear RGB (UsdPreviewSurface and `displayColor`); materials are simple colours only.
+- Large models are untested (performance is measured only on the small synthetic assets).
+
+## Platforms
+- Tested in CI on linux-64, linux-aarch64 and macOS arm64 with the locked pixi environment. Windows is untested.
+- DCC checks: (1) the maintainer opened a v0.1 output in Blender (2026-12-13; version not recorded): load check only. (2) Re-import walkthrough in Blender 5.3.0 headless on macOS (2026-12-13): materials authored in the edits layer stay on the right parts after re-import ([guide](guides/reimport-walkthrough.md)). Houdini, Maya, Omniverse and usdview are untested.
+- **Blender 5.3 and shared parts**: only occurrences of a definition shared in the STEP file are instanceable (ADR 0006). With Blender's default import (*Scene Instancing* on) those shared parts show **no material** (neither CAD colour nor edits): materials are bound per occurrence, which Blender's collection instances do not support. Use `--no-instancing`, or turn *Scene Instancing* off when importing. Parts used once are not affected.
+- A third-party STEP file (not public) produced one B-Rep face without triangulation (`1 of 256 faces`); cause not investigated.

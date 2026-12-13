@@ -1,0 +1,202 @@
+{
+  "case": "gearbox_uuid",
+  "description": "Same changes as `gearbox`, with explicit occurrence UUIDs.",
+  "root": "Gearbox",
+  "explicit_ids": true,
+  "note": "Ground truth by construction. Same id = same physical part. pos is relative to the parent.",
+  "revA": [
+    {
+      "id": "housing",
+      "name": "Housing",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        -35
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bearing_top",
+      "name": "Bearing",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bearing_bottom",
+      "name": "Bearing",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        -25
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_1",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        30,
+        20,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_2",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        30,
+        -20,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_3",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -30,
+        20,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_4",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -30,
+        -20,
+        15
+      ],
+      "kind": "part"
+    }
+  ],
+  "revB": [
+    {
+      "id": "housing",
+      "name": "Housing",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "shaft",
+      "name": "Shaft_Main",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        -35
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bearing_top",
+      "name": "Bearing",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bearing_bottom",
+      "name": "Bearing",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        -20
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_1",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        30,
+        20,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_2",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        30,
+        -20,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_3",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -30,
+        20,
+        15
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "washer",
+      "name": "Washer",
+      "parent": null,
+      "pos": [
+        30,
+        20,
+        16.5
+      ],
+      "kind": "part"
+    }
+  ],
+  "kept": [
+    "bearing_bottom",
+    "bearing_top",
+    "bolt_1",
+    "bolt_2",
+    "bolt_3",
+    "housing",
+    "shaft"
+  ],
+  "deleted": [
+    "bolt_4"
+  ],
+  "added": [
+    "washer"
+  ]
+}

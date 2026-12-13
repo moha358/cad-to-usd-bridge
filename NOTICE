@@ -1,0 +1,16 @@
+cad-to-usd-bridge
+Copyright 2026 moha358
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository does not redistribute third-party binaries or sources.
+At runtime it depends on the following projects, which users obtain themselves
+(via `pixi install`, see docs/adr/0001-distribution-and-environment.md):
+
+- Open CASCADE Technology (OCCT) — LGPL-2.1 with the Open CASCADE Exception 1.0
+- OCP (CadQuery) — Apache-2.0 (see docs/research/license-audit.md regarding OCP issue #234)
+- CadQuery — Apache-2.0
+- OpenUSD (usd-core) — Tomorrow Open Source Technology License 1.0
+
+See docs/research/license-audit.md for details. If you redistribute binaries,
+Docker images or wheels that include these dependencies, you must satisfy their licenses.

@@ -1,0 +1,360 @@
+{
+  "pairs": "testdata/pairs",
+  "cases": [
+    {
+      "case": "delete_middle",
+      "explicit_ids": false,
+      "description": "Delete a bolt in the MIDDLE of a same-name group (order-based names shift).",
+      "edits": 8,
+      "maintainable": 7,
+      "maintained": 7,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "bolt_2"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 8,
+        "maintainable": 7,
+        "maintained": 5,
+        "retention": 0.7142857142857143,
+        "mis_inherited": 2,
+        "lost": 2,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    },
+    {
+      "case": "gearbox",
+      "explicit_ids": false,
+      "description": "Shape change, rename, move inside a same-name group, delete, add.",
+      "edits": 8,
+      "maintainable": 7,
+      "maintained": 6,
+      "retention": 0.8571428571428571,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 2,
+      "held_correct": 1,
+      "over_held": 1,
+      "over_hold_rate": 0.14285714285714285,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [
+          "bearing_bottom"
+        ],
+        "held_correct": [
+          "bolt_4"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 8,
+        "maintainable": 7,
+        "maintained": 6,
+        "retention": 0.8571428571428571,
+        "mis_inherited": 0,
+        "lost": 1,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 1
+      }
+    },
+    {
+      "case": "gearbox_uuid",
+      "explicit_ids": true,
+      "description": "Same changes as `gearbox`, with explicit occurrence UUIDs.",
+      "edits": 8,
+      "maintainable": 7,
+      "maintained": 7,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "bolt_4"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 8,
+        "maintainable": 7,
+        "maintained": 6,
+        "retention": 0.8571428571428571,
+        "mis_inherited": 0,
+        "lost": 1,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 1
+      }
+    },
+    {
+      "case": "instances",
+      "explicit_ids": false,
+      "description": "Shared bolt definition, 4 -> 6 instances.",
+      "edits": 5,
+      "maintainable": 5,
+      "maintained": 5,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 0,
+      "held_correct": 0,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 5,
+        "maintainable": 5,
+        "maintained": 5,
+        "retention": 1.0,
+        "mis_inherited": 0,
+        "lost": 0,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    },
+    {
+      "case": "nested",
+      "explicit_ids": false,
+      "description": "Sub-assembly moved; inside it a part changes shape and a middle screw is deleted; a part is renamed.",
+      "edits": 6,
+      "maintainable": 5,
+      "maintained": 5,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "screw_2"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 6,
+        "maintainable": 5,
+        "maintained": 3,
+        "retention": 0.6,
+        "mis_inherited": 1,
+        "lost": 2,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    },
+    {
+      "case": "nested_uuid",
+      "explicit_ids": true,
+      "description": "Same changes as `nested`, with explicit occurrence UUIDs (sub-assembly included).",
+      "edits": 6,
+      "maintainable": 5,
+      "maintained": 5,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "screw_2"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 6,
+        "maintainable": 5,
+        "maintained": 3,
+        "retention": 0.6,
+        "mis_inherited": 1,
+        "lost": 2,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    },
+    {
+      "case": "reorder",
+      "explicit_ids": false,
+      "description": "Same parts, different order in the file.",
+      "edits": 8,
+      "maintainable": 8,
+      "maintained": 8,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 0,
+      "held_correct": 0,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 8,
+        "maintainable": 8,
+        "maintained": 2,
+        "retention": 0.25,
+        "mis_inherited": 6,
+        "lost": 6,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    },
+    {
+      "case": "replaced",
+      "explicit_ids": false,
+      "description": "A part is replaced by a DIFFERENT part with the same unique name; another part moves.",
+      "edits": 3,
+      "maintainable": 2,
+      "maintained": 2,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "cover_a"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 3,
+        "maintainable": 2,
+        "maintained": 2,
+        "retention": 1.0,
+        "mis_inherited": 1,
+        "lost": 0,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    },
+    {
+      "case": "uuid_replaced",
+      "explicit_ids": true,
+      "description": "Explicit UUIDs: a part is replaced by a new part (new UUID) of the same name, shape and place.",
+      "edits": 2,
+      "maintainable": 1,
+      "maintained": 1,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "sensor_a"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 2,
+        "maintainable": 1,
+        "maintained": 1,
+        "retention": 1.0,
+        "mis_inherited": 1,
+        "lost": 0,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      }
+    }
+  ],
+  "totals": {
+    "maintainable": 47,
+    "maintained": 46,
+    "mis_inherited": 0,
+    "lost": 0,
+    "held": 8,
+    "held_correct": 7,
+    "over_held": 1,
+    "dropped_unreported": 0
+  },
+  "baseline_totals": {
+    "maintained": 33,
+    "mis_inherited": 12,
+    "lost": 14
+  }
+}

@@ -1,0 +1,12 @@
+# Architecture Decision Records
+
+New records: copy `0000-template.md` and number sequentially.
+
+| # | Title | Status |
+|---|---|---|
+| [0001](0001-distribution-and-environment.md) | Distribution and development environment (pixi, source only) | Accepted |
+| [0002](0002-code-license.md) | License of this project's code (Apache-2.0) | Accepted |
+| [0003](0003-positioning.md) | What this project claims | Accepted |
+| [0004](0004-usd-output-layout.md) | USD output layout (mm, Z-up, prototypes + instancing, materials on occurrences) | Accepted |
+| [0005](0005-reimport-layering-and-matching.md) | Re-import layering and matching policy (v0.2) | Accepted |
+| [0006](0006-instancing-and-blender-materials.md) | Instance only shared definitions; no materials inside prototypes | Accepted |

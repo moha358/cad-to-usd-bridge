@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Platforms declared in pixi.toml. osx-arm64 is the dev platform.
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          locked: true   # fail if pixi.lock is out of date with pixi.toml
+          cache: true
+      - name: Environment smoke test
+        run: pixi run smoke
+      - name: Conversion tests
+        run: pixi run test
+      - name: README Quick Start (same command and expected output as README.md)
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=$(pixi run convert testdata/assets/small_assembly.step -o out/small_assembly.usda)
+          echo "$out"
+          expected='wrote out/small_assembly.usda: 7 part occurrences, 4 definitions, 2320 triangles'
+          grep -qxF "$expected" <<<"$out" || { echo "README output mismatch"; exit 1; }
+          grep -qF "$expected" README.md || { echo "README does not contain the expected line"; exit 1; }
+          test -s out/small_assembly.report.json
+      - name: Edit-retention evaluation (committed results and README figures match a fresh run)
+        run: pixi run eval --check
+      - name: README re-import commands (same commands and expected plan as README.md)
+        shell: bash
+        run: |
+          set -euo pipefail
+          pixi run cad2usd update testdata/pairs/delete_middle/revA.step -p out/demo/model.usda
+          cp docs/guides/files/edits-example.usda out/demo/model.edits.usda
+          out=$(pixi run cad2usd update testdata/pairs/delete_middle/revB.step -p out/demo/model.usda --dry-run)
+          echo "$out"
+          expected=$(sed -n '/^reimport of revB.step/,/^  ! hold edits/p' README.md)
+          test -n "$expected" || { echo "README plan block not found"; exit 1; }
+          [ "$out" = "$expected" ] || { echo "README plan mismatch"; diff <(echo "$expected") <(echo "$out"); exit 1; }
+          test ! -e out/demo/model.quarantine.usda   # dry run wrote nothing
+          pixi run cad2usd update testdata/pairs/delete_middle/revB.step -p out/demo/model.usda
+          grep -q 'UserLooks/Yellow' out/demo/model.quarantine.usda
+          test -f out/demo/model.backups/001/model.edits.usda

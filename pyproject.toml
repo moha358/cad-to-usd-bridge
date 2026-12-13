@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cad-to-usd-bridge"
+version = "0.2.0.dev0"
+description = "Convert STEP assemblies to OpenUSD (re-import edit retention is the goal; see README)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+# Runtime dependencies (OCP/OCCT via conda-forge, usd-core via PyPI) are provided by the pixi
+# environment and are intentionally not listed here: OCP has no PyPI package with the same name.
+dependencies = []
+
+[project.scripts]
+cad2usd = "cad_to_usd_bridge.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cad_to_usd_bridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

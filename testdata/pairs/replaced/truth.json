@@ -1,0 +1,87 @@
+{
+  "case": "replaced",
+  "description": "A part is replaced by a DIFFERENT part with the same unique name; another part moves.",
+  "root": "Box",
+  "explicit_ids": false,
+  "note": "Ground truth by construction. Same id = same physical part. pos is relative to the parent.",
+  "revA": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "cover_a",
+      "name": "Cover",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        20
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bracket",
+      "name": "Bracket",
+      "parent": null,
+      "pos": [
+        30,
+        0,
+        10
+      ],
+      "kind": "part"
+    }
+  ],
+  "revB": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "cover_b",
+      "name": "Cover",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        40
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bracket",
+      "name": "Bracket",
+      "parent": null,
+      "pos": [
+        35,
+        0,
+        10
+      ],
+      "kind": "part"
+    }
+  ],
+  "kept": [
+    "base",
+    "bracket"
+  ],
+  "deleted": [
+    "cover_a"
+  ],
+  "added": [
+    "cover_b"
+  ]
+}

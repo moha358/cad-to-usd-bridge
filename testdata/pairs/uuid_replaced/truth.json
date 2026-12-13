@@ -1,0 +1,64 @@
+{
+  "case": "uuid_replaced",
+  "description": "Explicit UUIDs: a part is replaced by a new part (new UUID) of the same name, shape and place.",
+  "root": "Device",
+  "explicit_ids": true,
+  "note": "Ground truth by construction. Same id = same physical part. pos is relative to the parent.",
+  "revA": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "sensor_a",
+      "name": "Sensor",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        5
+      ],
+      "kind": "part"
+    }
+  ],
+  "revB": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "sensor_b",
+      "name": "Sensor",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        5
+      ],
+      "kind": "part"
+    }
+  ],
+  "kept": [
+    "base"
+  ],
+  "deleted": [
+    "sensor_a"
+  ],
+  "added": [
+    "sensor_b"
+  ]
+}

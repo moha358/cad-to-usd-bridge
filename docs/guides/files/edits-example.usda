@@ -1,0 +1,74 @@
+#usda 1.0
+(
+    "Production edits (example for docs/guides/reimport-walkthrough.md). Hand-written; the tool never regenerates this file."
+)
+
+over "Gearbox"
+{
+    def Scope "UserLooks"
+    {
+        def Material "Red"
+        {
+            token outputs:surface.connect = </Gearbox/UserLooks/Red/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.8, 0.05, 0.05)
+                token outputs:surface
+            }
+        }
+
+        def Material "Yellow"
+        {
+            token outputs:surface.connect = </Gearbox/UserLooks/Yellow/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.9, 0.6, 0.02)
+                token outputs:surface
+            }
+        }
+
+        def Material "Blue"
+        {
+            token outputs:surface.connect = </Gearbox/UserLooks/Blue/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.03, 0.12, 0.8)
+                token outputs:surface
+            }
+        }
+
+        def Material "Green"
+        {
+            token outputs:surface.connect = </Gearbox/UserLooks/Green/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.03, 0.5, 0.08)
+                token outputs:surface
+            }
+        }
+    }
+
+    over "Bolt"
+    {
+        rel material:binding = </Gearbox/UserLooks/Red>
+    }
+
+    over "Bolt_1"
+    {
+        rel material:binding = </Gearbox/UserLooks/Yellow>
+    }
+
+    over "Bolt_2"
+    {
+        rel material:binding = </Gearbox/UserLooks/Blue>
+    }
+
+    over "Bolt_3"
+    {
+        rel material:binding = </Gearbox/UserLooks/Green>
+    }
+}

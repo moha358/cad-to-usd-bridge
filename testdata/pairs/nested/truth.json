@@ -1,0 +1,166 @@
+{
+  "case": "nested",
+  "description": "Sub-assembly moved; inside it a part changes shape and a middle screw is deleted; a part is renamed.",
+  "root": "Robot",
+  "explicit_ids": false,
+  "note": "Ground truth by construction. Same id = same physical part. pos is relative to the parent.",
+  "revA": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "arm",
+      "name": "Arm",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        50
+      ],
+      "kind": "assembly"
+    },
+    {
+      "id": "link",
+      "name": "Link",
+      "parent": "arm",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "screw_1",
+      "name": "Screw",
+      "parent": "arm",
+      "pos": [
+        8,
+        8,
+        80
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "screw_2",
+      "name": "Screw",
+      "parent": "arm",
+      "pos": [
+        -8,
+        8,
+        80
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "screw_3",
+      "name": "Screw",
+      "parent": "arm",
+      "pos": [
+        0,
+        -8,
+        80
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "gripper",
+      "name": "Gripper",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        150
+      ],
+      "kind": "part"
+    }
+  ],
+  "revB": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "arm",
+      "name": "Arm",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        60
+      ],
+      "kind": "assembly"
+    },
+    {
+      "id": "link",
+      "name": "Link",
+      "parent": "arm",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "screw_1",
+      "name": "Screw",
+      "parent": "arm",
+      "pos": [
+        8,
+        8,
+        80
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "screw_3",
+      "name": "Screw",
+      "parent": "arm",
+      "pos": [
+        0,
+        -8,
+        80
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "gripper",
+      "name": "EndEffector",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        150
+      ],
+      "kind": "part"
+    }
+  ],
+  "kept": [
+    "arm",
+    "base",
+    "gripper",
+    "link",
+    "screw_1",
+    "screw_3"
+  ],
+  "deleted": [
+    "screw_2"
+  ],
+  "added": []
+}

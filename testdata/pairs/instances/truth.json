@@ -1,0 +1,155 @@
+{
+  "case": "instances",
+  "description": "Shared bolt definition, 4 -> 6 instances.",
+  "root": "Plate",
+  "explicit_ids": false,
+  "note": "Ground truth by construction. Same id = same physical part. pos is relative to the parent.",
+  "revA": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_1",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -45,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_2",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -15,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_3",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        15,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_4",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        45,
+        30,
+        5
+      ],
+      "kind": "part"
+    }
+  ],
+  "revB": [
+    {
+      "id": "base",
+      "name": "Base",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_1",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -45,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_2",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -15,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_3",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        15,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_4",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        45,
+        30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_5",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        -45,
+        -30,
+        5
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "bolt_6",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        45,
+        -30,
+        5
+      ],
+      "kind": "part"
+    }
+  ],
+  "kept": [
+    "base",
+    "bolt_1",
+    "bolt_2",
+    "bolt_3",
+    "bolt_4"
+  ],
+  "deleted": [],
+  "added": [
+    "bolt_5",
+    "bolt_6"
+  ]
+}

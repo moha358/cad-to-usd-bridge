@@ -1,0 +1,274 @@
+"""Layered import and re-import (v0.2). Layout and ownership: docs/design/layers.md.
+
+    model.usda              root layer (tool-owned): subLayers = [edits, geom], stage metadata
+    model.edits.usda        production layer (USER-owned): overs on occurrence prims
+    model.geom.usda         generated layer (tool-owned): rewritten on every import
+    model.quarantine.usda   held edits whose part could not be identified (not composed)
+    model.partmap.json      prim path <-> STEP signals of the last import; retired paths
+    model.report.json       last import/re-import report
+    model.backups/NNN/      edits, quarantine and part map as they were before each re-import
+
+A matched occurrence keeps its prim path, so its edits in the edits layer keep applying through
+USD composition. Edits on occurrences that are ambiguous or removed are MOVED to the quarantine
+layer, never left to attach to whatever gets that path later. Retired paths are never reused.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+from pxr import Sdf, UsdGeom, Vt
+
+from . import __version__
+from .convert import ConvertSettings
+from .fingerprint import shape_fingerprint
+from .matching import ASSEMBLY_FP, Decision, NewOcc, OccRecord, changes_between, match_siblings
+from .step_reader import Node, read_step
+from .tessellate import tessellate
+from .usd_writer import _identifier, _unique, new_layer, write_usd
+
+PARTMAP_VERSION = 1
+RESERVED = {"Prototypes", "Looks"}
+
+
+@dataclass(frozen=True)
+class ProjectFiles:
+    root: Path
+
+    def _sibling(self, suffix: str) -> Path:
+        return self.root.with_name(self.root.stem + suffix)
+
+    @property
+    def geom(self) -> Path:
+        return self._sibling(".geom.usda")
+
+    @property
+    def edits(self) -> Path:
+        return self._sibling(".edits.usda")
+
+    @property
+    def quarantine(self) -> Path:
+        return self._sibling(".quarantine.usda")
+
+    @property
+    def partmap(self) -> Path:
+        return self._sibling(".partmap.json")
+
+    @property
+    def report(self) -> Path:
+        return self._sibling(".report.json")
+
+    @property
+    def backups(self) -> Path:
+        return self._sibling(".backups")
+
+
+def _parent(path: str) -> str:
+    return path.rsplit("/", 1)[0] or "/"
+
+
+def load_partmap(files: ProjectFiles) -> dict | None:
+    if not files.partmap.is_file():
+        return None
+    data = json.loads(files.partmap.read_text())
+    if data.get("version") != PARTMAP_VERSION:
+        raise ValueError(f"unsupported part map version in {files.partmap}")
+    data["occurrences"] = [OccRecord(**r) for r in data["occurrences"]]
+    return data
+
+
+def _edit_children(layer: Sdf.Layer | None, path: str) -> set[str]:
+    if layer is None:
+        return set()
+    spec = layer.GetPrimAtPath(path)
+    return {c.name for c in spec.nameChildren} if spec else set()
+
+
+def _authored_props(spec: Sdf.PrimSpec) -> list[str]:
+    out = [p.name for p in spec.properties]
+    for c in spec.nameChildren:
+        out += [f"{c.name}/{n}" for n in _authored_props(c)]
+    return out
+
+
+def update(step: str | Path, root: str | Path, settings: ConvertSettings = ConvertSettings(),
+           dry_run: bool = False) -> dict:
+    """Import `step` into the project whose root layer is `root` (first import or re-import)."""
+    step, files = Path(step), ProjectFiles(Path(root))
+    scene = read_step(step)
+    fps = {k: shape_fingerprint(d.shape) for k, d in scene.definitions.items()}
+
+    def new_occ(n: Node) -> NewOcc:
+        return NewOcc(n, fps[n.definition] if n.is_part else ASSEMBLY_FP)
+
+    old = load_partmap(files)
+    old_recs: list[OccRecord] = old["occurrences"] if old else []
+    retired: list[str] = list(old["retired_paths"]) if old else []
+    children_of: dict[str | None, list[OccRecord]] = {}
+    for r in old_recs:
+        children_of.setdefault(r.parent, []).append(r)
+    retired_leaves: dict[str, set[str]] = {}
+    for p in retired:
+        retired_leaves.setdefault(_parent(p), set()).add(p.rsplit("/", 1)[-1])
+    edits_layer = Sdf.Layer.FindOrOpen(str(files.edits)) if files.edits.is_file() else None
+
+    names: dict[int, str] = {}
+    path_of: dict[int, str] = {}
+    decisions: list[Decision] = []
+    unmatched_old: list[tuple[OccRecord, Decision]] = []
+
+    def descendants(rec: OccRecord) -> list[OccRecord]:
+        out = []
+        for c in children_of.get(rec.path, []):
+            out += [c] + descendants(c)
+        return out
+
+    def place_added(node: Node, parent_path: str, used: set[str]) -> None:
+        leaf = _unique(_identifier(node.name), used)
+        path = f"{parent_path.rstrip('/')}/{leaf}"
+        names[id(node)], path_of[id(node)] = leaf, path
+        decisions.append(Decision("added", node.name, new_path=path))
+        child_used = set(RESERVED) | _edit_children(edits_layer, path) | retired_leaves.get(path, set())
+        for c in node.children:
+            place_added(c, path, child_used)
+
+    def visit(old_parent: OccRecord | None, node: Node, path: str) -> None:
+        """`node` is matched to `old_parent` (or new, if None) and sits at `path`."""
+        olds = children_of.get(old_parent.path, []) if old_parent else []
+        news = [new_occ(c) for c in node.children]
+        pairs, unmatched = match_siblings(olds, news)
+        used = set(RESERVED) | {o.leaf for o in olds} | retired_leaves.get(path, set()) | _edit_children(edits_layer, path)
+        for o, n, rule in pairs:
+            names[id(n.node)], path_of[id(n.node)] = o.leaf, o.path
+            decisions.append(Decision("matched", n.name, old_path=o.path, new_path=o.path, rule=rule,
+                                      changes=changes_between(o, n)))
+            visit(o, n.node, o.path)
+        for o, status, cands, reason in unmatched:
+            d = Decision(status, o.name, old_path=o.path, candidates=cands, reason=reason)
+            decisions.append(d)
+            unmatched_old.append((o, d))
+            for sub in descendants(o):
+                decisions.append(Decision("removed", sub.name, old_path=sub.path,
+                                          reason=f"parent {o.path} was {status}"))
+        matched_new = {id(n.node) for _, n, _ in pairs}
+        for c in node.children:
+            if id(c) not in matched_new:
+                place_added(c, path, used)
+
+    # root
+    old_root = children_of.get(None, [None])[0]
+    root_path = old_root.path if old_root else "/" + _identifier(scene.root.name)
+    names[id(scene.root)], path_of[id(scene.root)] = root_path.lstrip("/"), root_path
+    decisions.append(Decision("matched" if old_root else "added", scene.root.name, old_path=root_path if old_root else None,
+                              new_path=root_path, rule="root" if old_root else None))
+    visit(old_root, scene.root, root_path)
+
+    # edits that will be quarantined, and kept edits that may hide a CAD change
+    quarantine_plan = []
+    for o, d in unmatched_old:
+        spec = edits_layer.GetPrimAtPath(o.path) if edits_layer else None
+        if spec:
+            quarantine_plan.append({"path": o.path, "status": d.status, "reason": d.reason,
+                                    "candidates": d.candidates, "properties": _authored_props(spec)})
+    review = []
+    for d in decisions:
+        if d.status != "matched" or not d.changes or not edits_layer:
+            continue
+        spec = edits_layer.GetPrimAtPath(d.new_path)
+        if spec:
+            props = _authored_props(spec)
+            hides = [p for p in props if p.startswith("xformOp") and "moved" in d.changes]
+            review.append({"path": d.new_path, "changes": d.changes, "edited_properties": props,
+                           "edit_overrides_cad_change": hides})
+
+    counts: dict[str, int] = {}
+    for d in decisions:
+        counts[d.status] = counts.get(d.status, 0) + 1
+    by_rule: dict[str, int] = {}
+    for d in decisions:
+        if d.status == "matched" and d.rule:
+            by_rule[d.rule] = by_rule.get(d.rule, 0) + 1
+    report = {
+        "tool": "cad-to-usd-bridge", "version": __version__,
+        "mode": "reimport" if old else "import", "dry_run": dry_run,
+        "input": step.name, "previous_input": old["source"] if old else None,
+        "revision": (old["revision"] + 1) if old else 1,
+        "summary": {**counts, "matched_by_rule": by_rule,
+                    "edits_quarantined": len(quarantine_plan), "edits_to_review": len(review)},
+        "decisions": [d.to_dict() for d in decisions],
+        "quarantined_edits": quarantine_plan,
+        "kept_edits_on_changed_parts": review,
+        "warnings": list(scene.warnings),
+    }
+    if dry_run:
+        return report
+
+    files.root.parent.mkdir(parents=True, exist_ok=True)
+    # 1. back up what the user owns, before touching it
+    if old:
+        bdir = files.backups / f"{old['revision']:03d}"
+        bdir.mkdir(parents=True, exist_ok=True)
+        for f in (files.edits, files.quarantine, files.partmap):
+            if f.is_file():
+                shutil.copy2(f, bdir / f.name)
+        report["backup"] = str(bdir.relative_to(files.root.parent))
+
+    # 2. generated layer
+    meshes = {k: tessellate(d.shape, settings.tessellation) for k, d in scene.definitions.items()}
+    write_usd(scene, meshes, str(files.geom), settings.write, source_file=step.name, names=names)
+
+    # 3. quarantine edits of unmatched occurrences (move, not copy)
+    if quarantine_plan:
+        q = Sdf.Layer.FindOrOpen(str(files.quarantine)) if files.quarantine.is_file() else new_layer(str(files.quarantine))
+        q.comment = "Held edits (cad-to-usd-bridge). Not composed into the model. See model.report.json."
+        batch = Sdf.BatchNamespaceEdit()
+        for item in quarantine_plan:
+            p = Sdf.Path(item["path"])
+            Sdf.CreatePrimInLayer(q, p)
+            Sdf.CopySpec(edits_layer, p, q, p)
+            q.GetPrimAtPath(p).customData = {"cadBridgeQuarantine": {
+                "revision": report["revision"], "input": step.name, "status": item["status"],
+                "reason": item["reason"], "candidates": Vt.StringArray(item["candidates"])}}
+            batch.Add(Sdf.NamespaceEdit.Remove(p))
+        if not edits_layer.Apply(batch):
+            raise RuntimeError("could not remove quarantined edits from the edits layer")
+        q.Save()
+        edits_layer.Save()
+
+    # 4. edits layer (created empty on first import; never rewritten otherwise)
+    if not files.edits.is_file():
+        e = new_layer(str(files.edits))
+        e.comment = "Production edits. Author overs on occurrence prims here; the tool never regenerates this file."
+        e.Save()
+
+    # 5. root layer
+    rl = new_layer(str(files.root))
+    rl.subLayerPaths = [f"./{files.edits.name}", f"./{files.geom.name}"]
+    rl.defaultPrim = root_path.lstrip("/")
+    rl.pseudoRoot.SetInfo("metersPerUnit", 0.001)
+    rl.pseudoRoot.SetInfo("upAxis", UsdGeom.Tokens.y if settings.write.up_axis == "Y" else UsdGeom.Tokens.z)
+    rl.comment = "Generated by cad-to-usd-bridge. Do not edit; edit the .edits.usda layer."
+    rl.Save()
+
+    # 6. part map
+    recs: list[dict] = []
+
+    def record(node: Node, parent: str | None) -> None:
+        p = path_of[id(node)]
+        recs.append(vars(OccRecord(p, parent, "part" if node.is_part else "assembly", node.name,
+                                   scene.definitions[node.definition].name if node.is_part else None,
+                                   fps[node.definition] if node.is_part else ASSEMBLY_FP,
+                                   [v for row in node.transform for v in row], node.uuid)))
+        for c in node.children:
+            record(c, p)
+
+    record(scene.root, None)
+    new_retired = retired + [o.path for o, _ in unmatched_old] + [s.path for o, _ in unmatched_old for s in descendants(o)]
+    files.partmap.write_text(json.dumps({
+        "version": PARTMAP_VERSION, "source": step.name, "revision": report["revision"],
+        "occurrences": recs, "retired_paths": sorted(set(new_retired)),
+    }, indent=2, ensure_ascii=False) + "\n")
+    files.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    return report

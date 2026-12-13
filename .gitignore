@@ -1,0 +1,10 @@
+.DS_Store
+.pixi/
+.venv/
+__pycache__/
+*.pyc
+/out/
+/build/
+# 顧客データ・非公開素材は絶対にコミットしない
+/private/
+.tools/
