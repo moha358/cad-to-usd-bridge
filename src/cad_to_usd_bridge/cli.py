@@ -2,11 +2,14 @@
 
     cad2usd INPUT.step -o OUTPUT.usda [options]          one-shot conversion (v0.1)
     cad2usd update INPUT.step -p MODEL.usda [--dry-run]  layered import / re-import (v0.2)
+    cad2usd held [restore|drop] ... -p MODEL.usda        list, restore or drop held edits
+    cad2usd backups [restore NAME --step FILE] -p MODEL.usda
 """
 from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from . import __version__
 from .convert import ConvertSettings, convert
@@ -105,10 +108,108 @@ def update_main(argv: list[str]) -> int:
     return 0
 
 
+def _project_arg(ap: argparse.ArgumentParser, sub: bool = False) -> None:
+    """`-p` is accepted before or after the subcommand."""
+    ap.add_argument("-p", "--project", metavar="MODEL.usda", help="project root layer (required)",
+                    **({"default": argparse.SUPPRESS} if sub else {}))
+
+
+def _project(ap: argparse.ArgumentParser, args):
+    from .project import ProjectFiles
+    if not args.project:
+        ap.error("the following arguments are required: -p/--project")
+    return ProjectFiles(Path(args.project))
+
+
+def held_main(argv: list[str]) -> int:
+    from .held import HeldEditError, drop_held, list_held, restore_held
+
+    ap = argparse.ArgumentParser(
+        prog="cad2usd held",
+        description="Held edits are edits whose part could not be identified on re-import; they are kept in "
+                    "the quarantine layer, not applied. List them, move one back onto the part you choose "
+                    "(merged with edits already there), or drop it. Edits and quarantine are backed up first.")
+    sub = ap.add_subparsers(dest="cmd")
+    _project_arg(ap)
+    r = sub.add_parser("restore", help="move a held edit into the edits layer at --to")
+    r.add_argument("source", help="prim path of the held edit (as listed), or of a prim below it")
+    r.add_argument("--to", required=True, metavar="PRIM", help="occurrence of the current revision to put it on")
+    r.add_argument("--overwrite", action="store_true", help="on conflicts with edits already there, the held values win")
+    r.add_argument("-n", "--dry-run", action="store_true", help="show what would happen and write nothing")
+    _project_arg(r, sub=True)
+    d = sub.add_parser("drop", help="discard a held edit")
+    d.add_argument("source", help="prim path of the held edit, or of a prim below it")
+    d.add_argument("-n", "--dry-run", action="store_true", help="show what would happen and write nothing")
+    _project_arg(d, sub=True)
+    args = ap.parse_args(argv)
+    files = _project(ap, args)
+    try:
+        if args.cmd is None:
+            held = list_held(files)
+            if not held:
+                print("no held edits")
+            for h in held:
+                print(f"{h['path']}  [{h['status']} at revision {h['revision']} ({h['input']}): {h['reason']}]")
+                if h["candidates"]:
+                    print(f"    candidates: {', '.join(h['candidates'])}")
+                print(f"    edits: {', '.join(h['properties']) or '(prim only)'}")
+            return 0
+        if args.cmd == "restore":
+            plan = restore_held(files, args.source, args.to, args.overwrite, args.dry_run)
+            verb = "would restore" if args.dry_run else "restored"
+            print(f"{verb} {plan['source']} -> {plan['target']}"
+                  + (" (merged with existing edits)" if plan["merged"] else "")
+                  + (f"; held values win for: {', '.join(plan['overwritten'])}" if plan["overwritten"] else ""))
+        else:
+            plan = drop_held(files, args.source, args.dry_run)
+            print(f"{'would drop' if args.dry_run else 'dropped'} {plan['source']}: {', '.join(plan['properties']) or '(prim only)'}")
+        if plan.get("backup"):
+            print(f"backup in {plan['backup']}")
+    except HeldEditError as e:
+        print(f"cad2usd held: error: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def backups_main(argv: list[str]) -> int:
+    from .held import HeldEditError, list_backups, restore_backup
+
+    ap = argparse.ArgumentParser(
+        prog="cad2usd backups",
+        description="List backups of the user-owned files, or restore one. Restoring backs up the current "
+                    "state first, puts the backup back and regenerates the geometry from --step, which must be "
+                    "the STEP file the backup was made from.")
+    sub = ap.add_subparsers(dest="cmd")
+    _project_arg(ap)
+    r = sub.add_parser("restore", help="restore a backup")
+    r.add_argument("name", help="backup name, as listed (e.g. 001)")
+    r.add_argument("--step", required=True, help="the STEP file the backup was made from")
+    r.add_argument("--force", action="store_true", help="restore even if --step does not match the backup's source")
+    _project_arg(r, sub=True)
+    _add_mesh_options(r)
+    args = ap.parse_args(argv)
+    files = _project(ap, args)
+    try:
+        if args.cmd is None:
+            bs = list_backups(files)
+            if not bs:
+                print("no backups")
+            for b in bs:
+                print(f"{b['name']}  revision {b['revision']} ({b['source']}): {', '.join(b['files'])}")
+            return 0
+        report = restore_backup(files, args.name, args.step, _settings(r, args), args.force)
+    except (HeldEditError, StepReadError) as e:
+        print(f"cad2usd backups: error: {e}", file=sys.stderr)
+        return 2
+    print(format_plan(report))
+    print(f"restored backup {args.name} as revision {report['revision']}; previous state saved in {report['saved_before_restore']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv and argv[0] == "update":
-        return update_main(argv[1:])
+    if argv and argv[0] in ("update", "held", "backups"):
+        return {"update": update_main, "held": held_main, "backups": backups_main}[argv[0]](argv[1:])
     ap = argparse.ArgumentParser(
         prog="cad2usd", description="Convert a STEP file to OpenUSD. "
                                     "For layered import / re-import with edit retention: cad2usd update --help")

@@ -13,14 +13,17 @@ Generated and production layers, matching of part occurrences across revisions, 
 be placed safely, backups and dry run. Generated revision pairs with ground truth.
 Criteria met: zero mis-inherited edits on the generated pairs in CI; every maintainable edit kept with explicit
 IDs; retention, holds and over-hold rate reported; README demo; walkthrough checked in a DCC (Blender).
+Since: material, visibility and transform edits measured separately; transform offsets keep CAD moves
+applying; commands to list, restore, merge and drop held edits and to restore backups
+([ADR 0007](docs/adr/0007-transform-edits-and-held-edit-tools.md)).
 [Results](docs/evaluation/results.md) · [Layers](docs/design/layers.md) · [Matching](docs/design/identity-matching.md) · [ADR 0005](docs/adr/0005-reimport-layering-and-matching.md)
 
 ## Next
 - **Real CAD revisions.** All measurements so far use synthetic pairs. Revision pairs exported from real CAD
   systems (with and without AP242 UUIDs) are the most important missing evidence. Contributions of shareable
   pairs are welcome.
-- **More edit types.** Only material edits are measured. Visibility and transform edits next, then attributes.
-- **Held-edit tooling.** List, restore and merge held edits; restore from backups.
+- **More edit types.** Material, visibility and transform edits are measured. Attribute edits and edits on
+  assemblies next.
 - **Upstream reports.** Minimal reproductions for issues found while building this (Blender: materials bound
   on instance prims are not applied on instanced import,
   [blender/blender#168120](https://projects.blender.org/blender/blender/issues/168120)).

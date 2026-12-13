@@ -6,7 +6,9 @@ STEP アセンブリを OpenUSD に変換するツールです。目的は変換
 
 ## 現状（v0.2 開発中）
 - 生成した9組の改版データ（合成データ）で、別の部品に付いた編集 **0件**、維持 **46/47**、明示ID（AP242 UUID）付きで **13/13**（[結果](docs/evaluation/results.md)）。
-- 実際の CAD の改版データでは**未検証**です。確かめた編集の種類は材質だけです（[既知の制約](docs/known-limitations.md)）。
+- 確かめた編集の種類は材質・表示/非表示・位置（CAD 側の配置に足すずらし）です。いずれも別の部品に付いた編集は 0 件です。
+- 実際の CAD の改版データでは**未検証**です（[既知の制約](docs/known-limitations.md)）。
+- 保留された編集は `cad2usd held` で一覧・指定した部品へ戻す・破棄ができ、`cad2usd backups` で再取込前の状態に戻せます。
 
 ## 試し方
 [pixi](https://pixi.sh) が必要です（Linux x86_64 / aarch64、macOS Apple Silicon）。

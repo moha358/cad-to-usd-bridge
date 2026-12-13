@@ -10,3 +10,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0004](0004-usd-output-layout.md) | USD output layout (mm, Z-up, prototypes + instancing, materials on occurrences) | Accepted |
 | [0005](0005-reimport-layering-and-matching.md) | Re-import layering and matching policy (v0.2) | Accepted |
 | [0006](0006-instancing-and-blender-materials.md) | Instance only shared definitions; no materials inside prototypes | Accepted |
+| [0007](0007-transform-edits-and-held-edit-tools.md) | Transform edits, and tools for held edits and backups | Accepted |

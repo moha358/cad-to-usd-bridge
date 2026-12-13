@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from pxr import Gf, Kind, Sdf, Tf, Usd, UsdGeom, UsdShade, Vt
 
-from .step_reader import IDENTITY, RGB, Node, StepScene
+from .step_reader import RGB, Node, StepScene
 from .tessellate import MeshData
 
 ATTR_PREFIX = "cadBridge:"
@@ -151,8 +151,9 @@ def write_usd(scene: StepScene, meshes: dict[str, MeshData], out_path: str, sett
         used.add(name)
         path = parent.AppendChild(name)
         xf = UsdGeom.Xform.Define(stage, path)
-        if node.transform != IDENTITY:
-            xf.AddTransformOp().Set(Gf.Matrix4d(*[v for row in node.transform for v in row]))
+        # Always authored, identity included: an edit layer can then append its own ops after
+        # `xformOp:transform` and the CAD placement keeps applying (docs/design/layers.md).
+        xf.AddTransformOp().Set(Gf.Matrix4d(*[v for row in node.transform for v in row]))
         prim = xf.GetPrim()
         prim.CreateAttribute(ATTR_PREFIX + "sourceName", Sdf.ValueTypeNames.String).Set(node.name)
         color = node.color or inherited_color

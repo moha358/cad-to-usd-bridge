@@ -106,6 +106,7 @@ puts Yellow and Blue on the wrong bolts and drops Green without a report — see
 | Date | Blender | OS | Result |
 |---|---|---|---|
 | 2026-12-13 | 5.3.0 (headless, `scripts/blender_check.py`) | macOS (Apple Silicon) | Steps 3 and 5 as shown: materials on the expected bolts before and after re-import; deleted bolt's edit held. First run with `--no-instancing` and *Scene Instancing* off; re-run with default output and default import options after ADR 0006 |
+| 2026-12-13 | 5.3.0 (headless) | macOS (Apple Silicon) | Transform and visibility edits (not part of the steps above): `gearbox_uuid` pair, an offset op after `xformOp:transform` on `Bearing_1` (moved by the CAD in Rev B) and `visibility = invisible` on `Housing`, re-imported to Rev B. `Bearing_1` is at the Rev B CAD placement plus the offset, as in USD. `Housing` is not imported with the default *Visible Primitives Only*; with that option off it is imported and shown (Blender does not map USD visibility to its hide flags) |
 
 The same steps without the DCC run in CI as `tests/test_reimport.py::test_walkthrough_guide`.
 

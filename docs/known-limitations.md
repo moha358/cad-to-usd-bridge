@@ -11,9 +11,11 @@ Two ways to convert:
 - Matching uses names, shape fingerprints (rounded global properties) and placements; a re-modelled part with the same look may not be recognised (then it is held, not mis-matched).
 - Persistent IDs: only AP242 `V4/V5_UUID_ATTRIBUTE` on occurrences (NAUO), read from the file text. Product-level UUIDs and PDM IDs are not used. A NAUO id that is not unique in the file is ignored (warning).
 - Edits are retained per occurrence prim. Edits inside instance prototypes, on faces, or on the generated `Prototypes`/`Looks` prims are not tracked.
-- Held edits are restored by hand (copy the spec from the quarantine layer); there is no command for it. Backups are kept but there is no restore command.
+- Measured edit types: material, visibility and transform offsets, on part occurrences. Attribute edits are carried the same way but unmeasured.
+- A transform edit that sets `xformOp:transform` itself (rather than an op after it) freezes the part's CAD placement: later CAD moves of that part are hidden. It is listed for review when the CAD moves the part ([layers.md](design/layers.md#transform-edits)).
+- Held edits are restored only where you say (`cad2usd held restore SRC --to DEST`); the tool does not suggest a target beyond the candidates in the report. Backup restore needs the STEP file the backup was made from.
 - Settings (`--up-axis`, `--no-instancing`, deflections) are not stored in the project; pass the same ones on every update.
-- Only the edits on part occurrences were measured by the evaluation; edits on assemblies follow the same rules but are unmeasured.
+- Only the edits on part occurrences were measured by the evaluation; edits on assemblies follow the same rules but are unmeasured (visibility on an assembly also hides its children).
 
 ## Identity and naming (one-shot `cad2usd INPUT -o OUT`)
 - Prim names are the source names made USD-valid, with `_1`, `_2`… appended to duplicate siblings **in file order**. Deleting or reordering parts in a revised STEP can shift these names onto other parts. Use `cad2usd update` when edits must survive revisions.
@@ -35,6 +37,6 @@ Two ways to convert:
 
 ## Platforms
 - Tested in CI on linux-64, linux-aarch64 and macOS arm64 with the locked pixi environment. Windows is untested.
-- DCC checks: (1) the maintainer opened a v0.1 output in Blender (2026-12-13; version not recorded): load check only. (2) Re-import walkthrough in Blender 5.3.0 headless on macOS (2026-12-13): materials authored in the edits layer stay on the right parts after re-import ([guide](guides/reimport-walkthrough.md)). Houdini, Maya, Omniverse and usdview are untested.
+- DCC checks: (1) the maintainer opened a v0.1 output in Blender (2026-12-13; version not recorded): load check only. (2) Re-import walkthrough in Blender 5.3.0 headless on macOS (2026-12-13): materials authored in the edits layer stay on the right parts after re-import ([guide](guides/reimport-walkthrough.md)). (3) Transform offsets and visibility in Blender 5.3.0 after a re-import (2026-12-13): offset applied on top of the moved CAD placement; an invisible part is skipped by the default import and shown if *Visible Primitives Only* is off. Houdini, Maya, Omniverse and usdview are untested.
 - **Blender 5.3 and shared parts**: only occurrences of a definition shared in the STEP file are instanceable (ADR 0006). With Blender's default import (*Scene Instancing* on) those shared parts show **no material** (neither CAD colour nor edits): materials are bound per occurrence, which Blender's collection instances do not support. Use `--no-instancing`, or turn *Scene Instancing* off when importing. Parts used once are not affected.
 - A third-party STEP file (not public) produced one B-Rep face without triangulation (`1 of 256 faces`); cause not investigated.

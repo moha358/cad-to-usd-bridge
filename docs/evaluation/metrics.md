@@ -23,9 +23,17 @@ Prepare revision pairs of STEP files and production edits on the USD of the firs
 `src/cad_to_usd_bridge/evaluation.py`, run by `pixi run eval` → [results.md](results.md) / `results.json`, and by
 `pixi run test` (CI). Pairs and ground truth: [testdata/pairs](../../testdata/pairs/).
 
-Per case: import Rev A; author an edit (a token with the part's ground-truth id, and a colour) on **every part
-occurrence** in the edits layer; re-import Rev B; read the token on each Rev B part of the composed stage and
-in the quarantine layer.
+Per case: import Rev A; author edits on **every part occurrence** in the edits layer; re-import Rev B; read
+each edit type's evidence on each Rev B part of the composed stage and in the quarantine layer.
+
+| Edit type | Authored on Rev A | Evidence on Rev B | Mis-inheritance |
+|---|---|---|---|
+| material | `eval:token` = the part's ground-truth id, and a `displayColor` | the token | another part's token |
+| visibility | `visibility = invisible`, on every other part (sorted ids) | the part is invisible | an unedited part became invisible |
+| transform | `xformOp:translate:edit` after `xformOp:transform`; its value encodes the id | the decoded id | another part's offset |
+
+For kept transform offsets, the composed local transform must also equal the Rev B CAD placement with the
+offset on top (the CAD placement is not hidden by the edit).
 
 | Measure | Definition |
 |---|---|
@@ -40,4 +48,4 @@ in the quarantine layer.
 | dropped unreported | tokens of gone parts neither held nor anywhere (should be 0) |
 
 Baseline: the same edits addressed by order-suffixed prim paths (v0.1 one-shot naming), re-applied by path,
-no quarantine. Edits on assemblies are not measured.
+no quarantine (material edits only). Edits on assemblies are not measured.

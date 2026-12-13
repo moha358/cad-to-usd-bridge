@@ -16,6 +16,7 @@ Status: **implemented** (`src/cad_to_usd_bridge/project.py`, `cad2usd update`). 
 | `model.partmap.json` | tool | every import | per occurrence: prim path, parent, kind, name, definition name, shape fingerprint, placement, UUID; retired paths; revision |
 | `model.report.json` | tool | every import | decisions, held edits, kept edits on changed parts, warnings |
 | `model.backups/NNN/` | tool | before every re-import | edits, quarantine and part map as they were before revision NNN+1 |
+| `model.backups/NNN-held/`, `NNN-before-restore/` | tool | before `cad2usd held restore/drop`, `cad2usd backups restore` | the same files, before that change (`.2`, `.3`… if the name is taken) |
 
 The edits layer is stronger than the geometry layer, so an `over` in it wins over the generated values.
 
@@ -30,19 +31,60 @@ The edits layer is stronger than the geometry layer, so an `over` in it wins ove
    edits layer has a prim spec at such a path, the spec (with its children) is **moved** to the quarantine
    layer. Moving, not leaving it: a left-over `over` would attach to whatever gets that path later, and would
    make an orphan prim now.
-5. Kept edits on changed parts (renamed, moved, shape changed) are listed for review. An edit that authors
-   `xformOp*` on a part the CAD moved is flagged: the edit hides the CAD change.
+5. Kept edits on changed parts (renamed, moved, shape changed) are listed for review. On a part the CAD
+   moved, an edit that replaces the CAD placement is flagged (`edit_overrides_cad_change`): see
+   [Transform edits](#transform-edits).
 
 `--dry-run` does steps 1–5 as a plan and writes nothing (the report is printed, not saved).
 
+## Transform edits
+The generated layer authors each occurrence's CAD placement as `xformOp:transform` (identity included) with
+`xformOpOrder = ["xformOp:transform"]`. Author a placement edit as an op **after** it:
+
+```usda
+over "Bolt_2"
+{
+    double3 xformOp:translate:edit = (0, 0, 5)
+    uniform token[] xformOpOrder = ["xformOp:transform", "xformOp:translate:edit"]
+}
+```
+
+The CAD placement keeps applying, so when a revision moves the part, the part moves and your offset stays
+on top. Setting `xformOp:transform` itself (what many DCCs do), or an op order without it or with
+`!resetXformStack!`, replaces the CAD placement: the edit is kept with its part, but later CAD moves of that
+part are hidden, and the re-import lists it for review. ([ADR 0007](../adr/0007-transform-edits-and-held-edit-tools.md))
+
+## Held edits
+`cad2usd held -p model.usda` lists held edits with their status, reason and candidates. The tool does not
+decide where they belong; you do:
+
+```sh
+cad2usd held restore /Gearbox/Bearing_1 --to /Gearbox/Bearing_2 -p model.usda [--dry-run]
+cad2usd held drop /Gearbox/Bolt_3 -p model.usda
+```
+
+- `--to` must be an occurrence of the current revision (not a retired path).
+- If the edits layer already has a spec there, the held spec is merged: properties and metadata it lacks
+  are added, applied schemas are combined; a conflicting property stops the restore unless `--overwrite`
+  (held values win).
+- Child `over`s of the held spec must land on current occurrences under `--to`; otherwise the restore
+  stops. A prim below a held edit can be restored or dropped on its own.
+- Relationship targets and connections that pointed inside the held spec are re-pointed to `--to`.
+
 ## Backup and recovery
 Before writing anything, a re-import copies `model.edits.usda`, `model.quarantine.usda` and
-`model.partmap.json` to `model.backups/NNN/` (NNN = the previous revision). To undo a re-import, copy them
-back and run `cad2usd update` with the previous STEP file. The geometry layer is not backed up: it is
-regenerated from the STEP file.
+`model.partmap.json` to `model.backups/NNN/` (NNN = the previous revision); `held restore/drop` back up the
+same files first. The geometry layer is not backed up: it is regenerated from the STEP file.
 
-To restore a held edit after review, copy the spec from `model.quarantine.usda` into `model.edits.usda` at
-the right prim path (by hand or with `Sdf.CopySpec`). There is no command for it yet.
+```sh
+cad2usd backups -p model.usda                                        # list
+cad2usd backups restore 001 --step revA.step -p model.usda           # undo back to revision 1's state
+```
+
+`backups restore` saves the current state to `NNN-before-restore/`, puts the backup back, and regenerates
+the geometry from `--step`, which must be the file the backup was made from (checked by SHA-256 when the
+part map records it, otherwise by file name; `--force` skips the check). The restore is recorded as a new
+revision; numbers keep counting up.
 
 ## Rules for users
 - Edit `model.edits.usda` only. The tool rewrites `model.usda` and `model.geom.usda` on every import.
@@ -52,5 +94,4 @@ the right prim path (by hand or with `Sdf.CopySpec`). There is no command for it
 
 ## Not done yet
 - Edits on assemblies are carried the same way but were not measured by the evaluation.
-- No merge tool for held edits; no command to list or restore backups.
 - Instancing setting is not stored in the project: use the same `--no-instancing` / `--up-axis` on every update.

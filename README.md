@@ -57,6 +57,11 @@ reimport of revB.step (previous: revA.step, revision 1) -- DRY RUN, nothing writ
 Run it without `--dry-run` to apply (the previous production layer is backed up to `out/demo/model.backups/001/`).
 Open `out/demo/model.usda`; edit only `out/demo/model.edits.usda`. (Blender: see the guide's note on instancing.)
 
+Held edits are not applied until you decide: `cad2usd held` lists them, `cad2usd held restore SRC --to DEST`
+puts one on the part you name (merging with edits already there), `cad2usd held drop SRC` discards it.
+`cad2usd backups restore NNN --step FILE` undoes a re-import. For placement edits, add an op after the
+generated `xformOp:transform` so CAD moves keep applying ([layers.md](docs/design/layers.md#transform-edits)).
+
 - Step-by-step, with the check in Blender: [docs/guides/reimport-walkthrough.md](docs/guides/reimport-walkthrough.md)
 - Files and ownership: [docs/design/layers.md](docs/design/layers.md) · matching rules: [docs/design/identity-matching.md](docs/design/identity-matching.md)
 - Persistent IDs: AP242 occurrence UUIDs (`V5_UUID_ATTRIBUTE`) are used when present and take precedence.
@@ -64,6 +69,8 @@ Open `out/demo/model.usda`; edit only `out/demo/model.edits.usda`. (Blender: see
 ### Options
 ```
 pixi run cad2usd update INPUT.step -p MODEL.usda [--dry-run] [--verbose] [mesh options below]
+pixi run cad2usd held [restore SRC --to DEST [--overwrite] | drop SRC] [--dry-run] -p MODEL.usda
+pixi run cad2usd backups [restore NAME --step FILE [--force]] -p MODEL.usda
 pixi run convert INPUT.step -o OUTPUT.usda|.usdc
     --linear-deflection MM    max chordal deviation of the mesh, mm (default 0.1)
     --angular-deflection RAD  max angle between adjacent mesh segments (default 0.5)

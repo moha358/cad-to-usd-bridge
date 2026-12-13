@@ -7,6 +7,7 @@
     model.partmap.json      prim path <-> STEP signals of the last import; retired paths
     model.report.json       last import/re-import report
     model.backups/NNN/      edits, quarantine and part map as they were before each re-import
+                            (NNN-held/, NNN-before-restore/: before a held-edit or backup restore)
 
 A matched occurrence keeps its prim path, so its edits in the edits layer keep applying through
 USD composition. Edits on occurrences that are ambiguous or removed are MOVED to the quarantine
@@ -14,6 +15,7 @@ layer, never left to attach to whatever gets that path later. Retired paths are 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from dataclasses import dataclass
@@ -31,6 +33,7 @@ from .usd_writer import _identifier, _unique, new_layer, write_usd
 
 PARTMAP_VERSION = 1
 RESERVED = {"Prototypes", "Looks"}
+QUARANTINE_KEY = "cadBridgeQuarantine"
 
 
 @dataclass(frozen=True)
@@ -79,6 +82,33 @@ def load_partmap(files: ProjectFiles) -> dict | None:
     return data
 
 
+def file_sha256(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def open_layer(path: Path) -> Sdf.Layer:
+    """Open a layer as it is on disk now (a layer cached by an earlier call is reloaded)."""
+    layer = Sdf.Layer.FindOrOpen(str(path))
+    layer.Reload()
+    return layer
+
+
+def backup(files: ProjectFiles, label: str | None = None) -> str:
+    """Copy the user-owned files (edits, quarantine, part map) to model.backups/NNN[-label][.k]/,
+    NNN = the current revision. Returns the backup directory relative to the project."""
+    rev = json.loads(files.partmap.read_text())["revision"] if files.partmap.is_file() else 0
+    base = f"{rev:03d}" + (f"-{label}" if label else "")
+    name, k = base, 2
+    while (files.backups / name).exists():
+        name, k = f"{base}.{k}", k + 1
+    bdir = files.backups / name
+    bdir.mkdir(parents=True)
+    for f in (files.edits, files.quarantine, files.partmap):
+        if f.is_file():
+            shutil.copy2(f, bdir / f.name)
+    return str(bdir.relative_to(files.root.parent))
+
+
 def _edit_children(layer: Sdf.Layer | None, path: str) -> set[str]:
     if layer is None:
         return set()
@@ -90,6 +120,28 @@ def _authored_props(spec: Sdf.PrimSpec) -> list[str]:
     out = [p.name for p in spec.properties]
     for c in spec.nameChildren:
         out += [f"{c.name}/{n}" for n in _authored_props(c)]
+    return out
+
+
+GENERATED_OP = "xformOp:transform"
+
+
+def _hides_cad_placement(spec: Sdf.PrimSpec) -> list[str]:
+    """Properties of an edit that replace the generated CAD placement instead of adding to it.
+
+    The generated layer authors `xformOp:transform` (the CAD placement) and `xformOpOrder`. An edit that
+    appends its own ops after it (`xformOpOrder = ["xformOp:transform", "xformOp:translate:edit"]`)
+    keeps the CAD placement applying; one that sets `xformOp:transform`, or an op order without it,
+    or `!resetXformStack!`, hides CAD moves.
+    """
+    out = []
+    if GENERATED_OP in spec.attributes:
+        out.append(GENERATED_OP)
+    order = spec.attributes.get("xformOpOrder") if spec.attributes else None
+    if order is not None and order.default is not None:
+        ops = list(order.default)
+        if GENERATED_OP not in ops or "!resetXformStack!" in ops:
+            out.append("xformOpOrder")
     return out
 
 
@@ -112,7 +164,7 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
     retired_leaves: dict[str, set[str]] = {}
     for p in retired:
         retired_leaves.setdefault(_parent(p), set()).add(p.rsplit("/", 1)[-1])
-    edits_layer = Sdf.Layer.FindOrOpen(str(files.edits)) if files.edits.is_file() else None
+    edits_layer = open_layer(files.edits) if files.edits.is_file() else None
 
     names: dict[int, str] = {}
     path_of: dict[int, str] = {}
@@ -179,7 +231,7 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
         spec = edits_layer.GetPrimAtPath(d.new_path)
         if spec:
             props = _authored_props(spec)
-            hides = [p for p in props if p.startswith("xformOp") and "moved" in d.changes]
+            hides = _hides_cad_placement(spec) if "moved" in d.changes else []
             review.append({"path": d.new_path, "changes": d.changes, "edited_properties": props,
                            "edit_overrides_cad_change": hides})
 
@@ -208,12 +260,7 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
     files.root.parent.mkdir(parents=True, exist_ok=True)
     # 1. back up what the user owns, before touching it
     if old:
-        bdir = files.backups / f"{old['revision']:03d}"
-        bdir.mkdir(parents=True, exist_ok=True)
-        for f in (files.edits, files.quarantine, files.partmap):
-            if f.is_file():
-                shutil.copy2(f, bdir / f.name)
-        report["backup"] = str(bdir.relative_to(files.root.parent))
+        report["backup"] = backup(files)
 
     # 2. generated layer
     meshes = {k: tessellate(d.shape, settings.tessellation) for k, d in scene.definitions.items()}
@@ -221,14 +268,14 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
 
     # 3. quarantine edits of unmatched occurrences (move, not copy)
     if quarantine_plan:
-        q = Sdf.Layer.FindOrOpen(str(files.quarantine)) if files.quarantine.is_file() else new_layer(str(files.quarantine))
+        q = open_layer(files.quarantine) if files.quarantine.is_file() else new_layer(str(files.quarantine))
         q.comment = "Held edits (cad-to-usd-bridge). Not composed into the model. See model.report.json."
         batch = Sdf.BatchNamespaceEdit()
         for item in quarantine_plan:
             p = Sdf.Path(item["path"])
             Sdf.CreatePrimInLayer(q, p)
             Sdf.CopySpec(edits_layer, p, q, p)
-            q.GetPrimAtPath(p).customData = {"cadBridgeQuarantine": {
+            q.GetPrimAtPath(p).customData = {QUARANTINE_KEY: {
                 "revision": report["revision"], "input": step.name, "status": item["status"],
                 "reason": item["reason"], "candidates": Vt.StringArray(item["candidates"])}}
             batch.Add(Sdf.NamespaceEdit.Remove(p))
@@ -267,7 +314,8 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
     record(scene.root, None)
     new_retired = retired + [o.path for o, _ in unmatched_old] + [s.path for o, _ in unmatched_old for s in descendants(o)]
     files.partmap.write_text(json.dumps({
-        "version": PARTMAP_VERSION, "source": step.name, "revision": report["revision"],
+        "version": PARTMAP_VERSION, "source": step.name, "source_sha256": file_sha256(step),
+        "revision": report["revision"],
         "occurrences": recs, "retired_paths": sorted(set(new_retired)),
     }, indent=2, ensure_ascii=False) + "\n")
     files.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")

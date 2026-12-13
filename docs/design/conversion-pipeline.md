@@ -30,7 +30,7 @@ Layout (ADR 0004):
         /<Def>              Xform, cadBridge:definitionName
             /Mesh           Mesh: points (mm, definition coordinates), normals (vertex), subdivisionScheme=none
     /Looks                  Scope: one UsdPreviewSurface Material per distinct colour
-    /<Occurrence>           Xform, xformOp:transform, cadBridge:sourceName
+    /<Occurrence>           Xform, xformOp:transform (always, identity included; ADR 0007), cadBridge:sourceName
         (part)              references </Root/Prototypes/<Def>>, instanceable if the definition is shared (ADR 0006), material:binding, primvars:displayColor
         (assembly)          children occurrences
 ```

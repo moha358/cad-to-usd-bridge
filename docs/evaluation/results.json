@@ -37,6 +37,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 8,
+          "maintainable": 7,
+          "maintained": 7,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 4,
+          "maintainable": 4,
+          "maintained": 4,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 8,
+          "maintainable": 7,
+          "maintained": 7,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 7,
+          "cad_placement_kept": 7,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -77,6 +116,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 1
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 8,
+          "maintainable": 7,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 2,
+          "over_held": 1,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 4,
+          "maintainable": 4,
+          "maintained": 3,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 1,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 8,
+          "maintainable": 7,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 2,
+          "over_held": 1,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 6,
+          "cad_placement_kept": 6,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -115,6 +193,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 1
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 8,
+          "maintainable": 7,
+          "maintained": 7,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 4,
+          "maintainable": 4,
+          "maintained": 4,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 8,
+          "maintainable": 7,
+          "maintained": 7,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 7,
+          "cad_placement_kept": 7,
+          "cad_moved_with_offset": 1,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -151,6 +268,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 5,
+          "maintainable": 5,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 3,
+          "maintainable": 3,
+          "maintained": 3,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 5,
+          "maintainable": 5,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 5,
+          "cad_placement_kept": 5,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -189,6 +345,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 6,
+          "maintainable": 5,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 3,
+          "maintainable": 2,
+          "maintained": 2,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 6,
+          "maintainable": 5,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 5,
+          "cad_placement_kept": 5,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -227,6 +422,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 6,
+          "maintainable": 5,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 3,
+          "maintainable": 2,
+          "maintained": 2,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 6,
+          "maintainable": 5,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 5,
+          "cad_placement_kept": 5,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -263,6 +497,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 8,
+          "maintainable": 8,
+          "maintained": 8,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 4,
+          "maintainable": 4,
+          "maintained": 4,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 8,
+          "maintainable": 8,
+          "maintained": 8,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 8,
+          "cad_placement_kept": 8,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -301,6 +574,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 3,
+          "maintainable": 2,
+          "maintained": 2,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 2,
+          "maintainable": 1,
+          "maintained": 1,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 3,
+          "maintainable": 2,
+          "maintained": 2,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 2,
+          "cad_placement_kept": 2,
+          "cad_moved_with_offset": 1,
+          "cad_placement_hidden": []
+        }
       }
     },
     {
@@ -339,6 +651,45 @@
         "over_held": 0,
         "over_hold_rate": 0.0,
         "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 2,
+          "maintainable": 1,
+          "maintained": 1,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 1,
+          "maintainable": 1,
+          "maintained": 1,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 2,
+          "maintainable": 1,
+          "maintained": 1,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 1,
+          "cad_placement_kept": 1,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
       }
     }
   ],
@@ -356,5 +707,40 @@
     "maintained": 33,
     "mis_inherited": 12,
     "lost": 14
+  },
+  "edit_type_totals": {
+    "material": {
+      "edits": 54,
+      "maintainable": 47,
+      "maintained": 46,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 8,
+      "over_held": 1,
+      "dropped_unreported": 0
+    },
+    "visibility": {
+      "edits": 28,
+      "maintainable": 25,
+      "maintained": 24,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 4,
+      "over_held": 1,
+      "dropped_unreported": 0
+    },
+    "transform": {
+      "edits": 54,
+      "maintainable": 47,
+      "maintained": 46,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 8,
+      "over_held": 1,
+      "dropped_unreported": 0,
+      "cad_placement_checked": 46,
+      "cad_placement_kept": 46,
+      "cad_moved_with_offset": 2
+    }
   }
 }
