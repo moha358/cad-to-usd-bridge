@@ -21,9 +21,8 @@ IDs; retention, holds and over-hold rate reported; README demo; walkthrough chec
   pairs are welcome.
 - **More edit types.** Only material edits are measured. Visibility and transform edits next, then attributes.
 - **Held-edit tooling.** List, restore and merge held edits; restore from backups.
-- **Upstream reports.** Minimal reproductions for issues found while building this (OCCT: sub-assembly
-  occurrences are not linked back to their STEP entities; Blender: materials bound on instance prims are not
-  applied on instanced import).
+- **Upstream reports.** Minimal reproductions for issues found while building this (Blender: materials bound
+  on instance prims are not applied on instanced import).
 
 ## Not planned
 Persistent naming of faces and edges, input formats other than STEP, writing back to CAD, a GUI or DCC plug-in,

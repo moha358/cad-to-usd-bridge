@@ -13,6 +13,8 @@ from pathlib import Path
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.Quantity import Quantity_Color
 from OCP.STEPCAFControl import STEPCAFControl_Reader
+from OCP.STEPConstruct import STEPConstruct_Tool
+from OCP.StepRepr import StepRepr_NextAssemblyUsageOccurrence
 from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
 from OCP.TDF import TDF_Label, TDF_LabelSequence, TDF_Tool
@@ -68,32 +70,17 @@ _UUID_RE = re.compile(r"V[45]_UUID_ATTRIBUTE\s*\(\s*'([0-9a-fA-F-]{36})'\s*,\s*\
 _NAUO_RE = re.compile(r"#(\d+)\s*=\s*NEXT_ASSEMBLY_USAGE_OCCURRENCE\s*\(\s*'([^']*)'\s*,\s*'([^']*)'", re.I)
 
 
-@dataclass
-class _NauoText:
-    """NAUO facts read from the file text, for components OCCT cannot map back to their NAUO."""
+def _occurrence_uuids(path: Path, warnings: list[str]) -> dict[str, str]:
+    """NAUO id attribute -> UUID, from V4/V5_UUID_ATTRIBUTE entities that point at a NAUO.
 
-    names: dict[str, str]  # NAUO id -> NAUO name ('' if empty)
-    uuids: dict[str, str]  # NAUO id -> UUID
-
-
-def _nauo_text(path: Path, warnings: list[str]) -> _NauoText:
-    """NAUO ids/names, and UUIDs from V4/V5_UUID_ATTRIBUTE entities that point at a NAUO.
-
-    OCCT 7.9 has no classes for these AP242 entities, so they are read from the file text.
-    Only NAUO ids that are unique in the file are used (otherwise the link to an XDE component
-    would be ambiguous).
+    OCCT 7.9 has no classes for these AP242 entities (they are read as undefined entities), so they
+    are taken from the file text. Only NAUO ids that are unique in the file are used: the id is the
+    link between the text and the NAUO entities OCCT maps to XDE components.
     """
     text = path.read_text(errors="replace")
-    found = _NAUO_RE.findall(text)
-    names: dict[str, str] = {}
-    counts: dict[str, int] = {}
-    for _, nid, nname in found:
-        counts[nid] = counts.get(nid, 0) + 1
-        names[nid] = nname
-    names = {i: n for i, n in names.items() if counts[i] == 1}
     if "UUID_ATTRIBUTE" not in text.upper():
-        return _NauoText(names, {})
-    nauo_ids = {int(n): i for n, i, _ in found}
+        return {}
+    nauo_ids = {int(n): i for n, i, _ in _NAUO_RE.findall(text)}
     counts: dict[str, int] = {}
     for i in nauo_ids.values():
         counts[i] = counts.get(i, 0) + 1
@@ -106,7 +93,25 @@ def _nauo_text(path: Path, warnings: list[str]) -> _NauoText:
             warnings.append(f"UUID {uuid} ignored: NAUO id '{nid}' is not unique in the file")
             continue
         result[nid] = uuid.lower()
-    return _NauoText(names, result)
+    return result
+
+
+def _nauo_by_component(reader: STEPCAFControl_Reader, shapes) -> dict[str, tuple[str, str]]:
+    """XDE component label entry -> (NAUO id, NAUO name), through OCCT's own NAUO -> label mapping
+    (STEPCAFControl_Reader::FindInstance), for leaf and sub-assembly components alike."""
+    ws = reader.Reader().WS()
+    model = reader.Reader().StepModel()
+    tool = STEPConstruct_Tool(ws)
+    label_map = reader.GetShapeLabelMap()
+    out: dict[str, tuple[str, str]] = {}
+    for i in range(1, model.NbEntities() + 1):
+        ent = model.Entity(i)
+        if not isinstance(ent, StepRepr_NextAssemblyUsageOccurrence):
+            continue
+        label = STEPCAFControl_Reader.FindInstance_s(ent, shapes, tool, label_map)
+        if not label.IsNull():
+            out[_entry(label)] = (ent.Id().ToCString(), ent.Name().ToCString() if ent.Name() else "")
+    return out
 
 
 def _entry(label: TDF_Label) -> str:
@@ -161,28 +166,15 @@ def read_step(path: str | Path) -> StepScene:
     colors = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
     definitions: dict[str, Definition] = {}
     warnings: list[str] = []
-    nauo = _nauo_text(path, warnings)
-    transfer = reader.Reader().WS().TransferReader()
-    by_name: dict[str, list[str]] = {}
-    for nid, nname in nauo.names.items():
-        by_name.setdefault(nname or nid, []).append(nid)  # OCCT names a component by NAUO name, else id
+    uuids = _occurrence_uuids(path, warnings)
+    nauos = _nauo_by_component(reader, shapes)
 
-    def nauo_id(comp: TDF_Label) -> str | None:
-        """The id of the component's NAUO.
-
-        Leaf components map back through the transfer result. OCCT keeps no such link for
-        sub-assembly components, so those are found by the name OCCT gave them (the NAUO name,
-        or the NAUO id when the name is empty), and only when that name is unique in the file."""
-        ent = transfer.EntityFromShapeResult(shapes.GetShape_s(comp), 1)
-        if ent is not None and hasattr(ent, "Id"):
-            return ent.Id().ToCString()
-        ids = by_name.get(_name(comp), [])
-        return ids[0] if len(ids) == 1 else None
-
-    def occurrence_name(comp: TDF_Label, ref: TDF_Label, nid: str | None) -> str:
-        """The NAUO name; if it is empty, the definition (product) name, not OCCT's fallback (the id)."""
-        if nid is not None and nid in nauo.names:
-            return nauo.names[nid] or _name(ref) or "Part"
+    def occurrence_name(comp: TDF_Label, ref: TDF_Label) -> str:
+        """The NAUO name; if it is empty, the definition (product) name. (OCCT itself falls back to the
+        NAUO *id*, e.g. '87', which is not a name; CadQuery writes empty names for sub-assemblies.)"""
+        nauo = nauos.get(_entry(comp))
+        if nauo is not None:
+            return nauo[1] or _name(ref) or "Part"
         return _name(comp) or _name(ref) or "Part"
 
     def definition_for(ref: TDF_Label) -> str:
@@ -201,12 +193,10 @@ def read_step(path: str | Path) -> StepScene:
                 comp = comps.Value(i)
                 ref = TDF_Label()
                 shapes.GetReferredShape_s(comp, ref)
-                nid = nauo_id(comp)
-                uuid = nauo.uuids.get(nid) if nid is not None else None
-                if nauo.uuids and uuid is None and shapes.IsAssembly_s(ref):
-                    warnings.append(f"no persistent ID found for sub-assembly occurrence '{_name(comp)}'")
+                nauo = nauos.get(_entry(comp))
+                uuid = uuids.get(nauo[0]) if nauo is not None else None
                 node.children.append(
-                    build(ref, occurrence_name(comp, ref, nid), _matrix(shapes.GetLocation_s(comp)),
+                    build(ref, occurrence_name(comp, ref), _matrix(shapes.GetLocation_s(comp)),
                           _color(colors, comp), _entry(comp), uuid)
                 )
             return node

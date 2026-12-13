@@ -34,7 +34,7 @@ Environment: OCCT 7.9.3 / OCP 7.9.3.1 (pixi, osx-arm64).
 
 - OCCT 7.9.3 has `StepAP242_IdAttribute` but no class for the `uuid_attribute` family.
 - Experiment: `V5_UUID_ATTRIBUTE('…',((#n)))` entities were appended to a CadQuery STEP file. `STEPControl_Reader` / XDE read it **without warnings or failures**; shapes and names unchanged. The entities remain in the model as `StepData_UndefinedEntity` (type name `V5_UUID_ATTRIBUTE`), and the UUID string can be read from the first argument.
-- **Implemented since (v0.2)**: the reader takes UUIDs that point at NAUOs from the file text and links them to XDE components — leaf components through the transfer result, sub-assembly components (which OCCT does not link back) through their unique NAUO name or id (`src/cad_to_usd_bridge/step_reader.py`).
+- **Implemented since (v0.2)**: the reader takes UUIDs that point at NAUOs from the file text and links them by NAUO id to the NAUO entities; OCCT's `STEPCAFControl_Reader::FindInstance` maps each NAUO to its XDE component, for parts and sub-assemblies alike (`src/cad_to_usd_bridge/step_reader.py`).
 - Limits: tested on AP214-header files with appended entities, which is not schema-conformant. Real AP242 files (headers, anchor sections) untested.
 
 ## 4. Consequences for the design

@@ -21,7 +21,7 @@ success either ([metrics.md](../evaluation/metrics.md)), so unambiguous cases mu
 ## Signals
 | Signal | Source | Notes |
 |---|---|---|
-| Occurrence UUID | AP242 `V4/V5_UUID_ATTRIBUTE` attached to a NAUO ([research](../research/step-persistent-ids.md)) | Read from the file text (OCCT 7.9 has no class for it). Linked to XDE components through the transfer result for parts; for sub-assembly components, which OCCT does not link, by their NAUO name/id when unique in the file |
+| Occurrence UUID | AP242 `V4/V5_UUID_ATTRIBUTE` attached to a NAUO ([research](../research/step-persistent-ids.md)) | Read from the file text (OCCT 7.9 has no class for it) and linked by the NAUO id (must be unique in the file) to the NAUO entities, which OCCT maps to XDE components (`STEPCAFControl_Reader::FindInstance`) |
 | Parent | the already-matched parent occurrence | matching is done per parent, top-down; no cross-parent moves |
 | Name | NAUO name; if empty, the product name | OCCT falls back to the NAUO *id* for an empty name (CadQuery writes empty names for sub-assemblies); the reader uses the product name instead |
 | Shape fingerprint | hash of volume, area, centre of mass, bounding-box size (6 significant digits) and face/edge/vertex counts of the definition, in its own coordinates | "same size and topology counts", not "same part". Assemblies use a constant |
