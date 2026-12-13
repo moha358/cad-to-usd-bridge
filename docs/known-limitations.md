@@ -18,6 +18,7 @@ Two ways to convert:
 - Only the edits on part occurrences were measured by the evaluation; edits on assemblies follow the same rules but are unmeasured (visibility on an assembly also hides its children).
 
 ## Identity and naming (one-shot `cad2usd INPUT -o OUT`)
+- Prim names keep non-ASCII letters (e.g. Japanese part names). Reading such files needs USD 24.03 or later (checked: usd-core 26.11, Blender 5.3.0). Projects created before this change keep their earlier ASCII-only paths for parts already imported (matched parts keep their path); only new parts get the new names.
 - Prim names are the source names made USD-valid, with `_1`, `_2`… appended to duplicate siblings **in file order**. Deleting or reordering parts in a revised STEP can shift these names onto other parts. Use `cad2usd update` when edits must survive revisions.
 - The part records in `*.report.json` use XDE label entries, which are not stable across revisions either.
 

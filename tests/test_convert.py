@@ -260,3 +260,47 @@ def test_cli(tmp_path):
     assert main([str(ASSETS / "shaft.step"), "-o", str(out), "--linear-deflection", "0.05"]) == 0
     assert out.is_file() and out.with_suffix(".report.json").is_file()
     assert main([str(tmp_path / "missing.step"), "-o", str(out)]) == 2
+
+
+# ------------------------------------------------------------------ prim names
+@pytest.mark.parametrize("source, expected", [
+    ("球体", "球体"), ("X軸", "X軸"), ("XY平面001", "XY平面001"), ("名前 空白", "名前_空白"), ("Ünïcode", "Ünïcode"),
+    ("３番", "_３番"), ("①", "_"), ("Bolt M6", "Bolt_M6"), ("1abc", "_abc"), ("Part (1)", "Part__1_"), ("", "Part"),
+])
+def test_prim_names_keep_non_ascii_letters(source, expected):
+    from cad_to_usd_bridge.usd_writer import _identifier
+    assert _identifier(source) == expected and Sdf.Path.IsValidIdentifier(expected)
+
+
+def test_ascii_prim_names_are_unchanged():
+    """ASCII names convert exactly as before (Tf.MakeValidIdentifier), so existing outputs keep their paths."""
+    import random
+    import string
+
+    from pxr import Tf
+
+    from cad_to_usd_bridge.usd_writer import _identifier
+    rng = random.Random(0)
+    for _ in range(2000):
+        name = "".join(rng.choice(string.printable) for _ in range(rng.randint(1, 10)))
+        assert _identifier(name) == Tf.MakeValidIdentifier(name), name
+
+
+def test_japanese_part_names_in_output(tmp_path):
+    import cadquery as cq
+
+    from cad_to_usd_bridge.convert import convert
+    asm = cq.Assembly(name="組立")
+    asm.add(cq.Workplane().sphere(5), name="球体")
+    asm.add(cq.Workplane().box(10, 10, 2), name="ベース板", loc=cq.Location((0, 0, -10)))
+    step = tmp_path / "jp.step"
+    asm.export(str(step))
+    # CadQuery 2.8 writes non-ASCII names UTF-8-encoded twice; undo that to get what FreeCAD writes
+    # (names as plain UTF-8 bytes, which OCCT reads correctly)
+    step.write_bytes(step.read_text(encoding="utf-8").encode("latin-1"))
+    out = tmp_path / "jp.usda"
+    convert(step, out)
+    stage = Usd.Stage.Open(str(out))
+    for path, source in (("/組立/球体", "球体"), ("/組立/ベース板", "ベース板")):
+        prim = stage.GetPrimAtPath(path)
+        assert prim and prim.GetAttribute("cadBridge:sourceName").Get() == source, path

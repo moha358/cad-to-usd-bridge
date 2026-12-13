@@ -14,9 +14,10 @@ override them per occurrence.
 """
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass
 
-from pxr import Gf, Kind, Sdf, Tf, Usd, UsdGeom, UsdShade, Vt
+from pxr import Gf, Kind, Sdf, Usd, UsdGeom, UsdShade, Vt
 
 from .step_reader import RGB, Node, StepScene
 from .tessellate import MeshData
@@ -41,8 +42,20 @@ class PartRecord:
 
 
 def _identifier(name: str) -> str:
-    ident = Tf.MakeValidIdentifier(name or "Part")
-    return ident
+    """A valid prim name for a source name, keeping non-ASCII letters (USD 24.03+ allows UTF-8 names).
+
+    The name is NFC-normalised; each character that cannot appear in a prim name becomes `_` (one per
+    character); a name that cannot start as it is gets a leading `_`. ASCII names give the same result as
+    `Tf.MakeValidIdentifier`.
+    """
+    name = unicodedata.normalize("NFC", name or "Part")
+    if Sdf.Path.IsValidIdentifier(name):
+        return name
+    out = "".join(c if Sdf.Path.IsValidIdentifier("_" + c) else "_" for c in name)
+    if not Sdf.Path.IsValidIdentifier(out[0]):
+        # an ASCII digit is replaced, as Tf.MakeValidIdentifier does; other characters (e.g. "３") are kept
+        out = "_" + (out[1:] if out[0].isascii() else out)
+    return out
 
 
 def _unique(name: str, used: set[str]) -> str:

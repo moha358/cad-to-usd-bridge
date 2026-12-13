@@ -36,7 +36,7 @@ Layout (ADR 0004):
 ```
 
 - Stage metadata: `metersPerUnit = 0.001`, `upAxis = Z` (CAD convention). `--up-axis Y` sets `upAxis = Y` **and** rotates the root −90° about X, so the model is upright in Y-up tools (metadata alone does not move geometry).
-- Prim names: `Tf.MakeValidIdentifier(source name)`; duplicate siblings get `_1`, `_2`… in file order. **Not stable across revisions** in the one-shot conversion; `cad2usd update` assigns names through matching and keeps them ([identity-matching.md](identity-matching.md)).
+- Prim names: the source name (NFC-normalised) with each character that cannot appear in a prim name replaced by `_`, and a leading `_` if the name cannot start as it is. Non-ASCII letters are kept (`球体` stays `球体`; USD 24.03+ allows UTF-8 prim names); for ASCII names this equals `Tf.MakeValidIdentifier`. Duplicate siblings get `_1`, `_2`… in file order. **Not stable across revisions** in the one-shot conversion; `cad2usd update` assigns names through matching and keeps them ([identity-matching.md](identity-matching.md)).
 - Material and displayColor live on the **occurrence**, not inside the prototype: they can differ per occurrence and can be overridden per occurrence from a stronger layer ([layers.md](layers.md)).
 - Output is deterministic: same input and settings → byte-identical `.usda` (tested).
 
