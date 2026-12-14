@@ -50,7 +50,7 @@ The last command prints the plan and writes nothing:
 reimport of revB.step (previous: revA.step, revision 1) -- DRY RUN, nothing written
   matched 8 (exact 7, root 1), added 0, removed 1, ambiguous 0
   edits to quarantine: 1, kept edits on changed parts to review: 0
-  - removed   /Gearbox/Bolt_1  [no candidate in the new file]
+  - removed   /Gearbox/Bolt_1  [no candidate in the new revision]
   ! hold edits of /Gearbox/Bolt_1 (removed): material:binding
 ```
 

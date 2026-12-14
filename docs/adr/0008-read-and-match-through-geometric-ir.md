@@ -25,7 +25,7 @@ Two things this project needs were not in geometric-ir v0.1.0:
 ## Consequences
 - **One implementation.** The STEP reading rules (XDE, NAUO names, AP242 occurrence UUIDs) and the matching rules live in geometric-ir and are tested there. A fix there reaches this project when the pin is updated.
 - **Existing projects keep working.** The part map format and the shape fingerprint are unchanged, so a project imported by v0.2 re-imports as before.
-- **Report wording.** The `reason` of unmatched occurrences changes from "… in the new file" to "… in the new revision", for example "no candidate in the new revision". The statuses, rules, candidates and paths are unchanged.
+- **Report wording.** The `reason` of unmatched occurrences changes from "… in the new file" to "… in the new revision", for example "no candidate in the new revision". The statuses, rules, candidates and paths are unchanged. The sample output in the README and in the re-import walkthrough is updated to match. CI checks the README sample.
 - **Unit warning.** A warning is added when a file's length unit is not a single known unit. Conversion to millimetres is unchanged.
 - **Slower reading.** geometric-ir also builds its B-Rep summary: mass properties, topology counts, and analytic face parameters. On the synthetic assets, reading takes about 0.1–0.2 s instead of 0.01–0.08 s. On large real models the cost is unmeasured.
 
