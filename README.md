@@ -85,8 +85,26 @@ pixi run convert INPUT.step -o OUTPUT.usda|.usdc
 - One mesh per part definition under `/<Root>/Prototypes`; occurrences reference it, and are instanceable when the STEP file shares the definition between several occurrences.
 - Part colours as `UsdPreviewSurface` materials and `displayColor`, bound per occurrence.
 - A JSON report with counts, per-part prim paths and per-part approximation figures.
+- A [geometric-ir](https://github.com/moha358/geometric-ir) document of what was read (`<output>.ir.json`), linked from the USD prims (see below).
 
 Layout and rationale: [docs/design/conversion-pipeline.md](docs/design/conversion-pipeline.md), [ADR 0004](docs/adr/0004-usd-output-layout.md).
+
+## Geometric checks on the converted model
+Every conversion and import writes the [geometric-ir](https://github.com/moha358/geometric-ir) document of the STEP file next to the USD.
+It holds the assembly, the exact analytic faces of each part, and how each face was meshed. Every prim carries its IR id, and every
+triangle its B-Rep face ([ADR 0010](docs/adr/0010-link-usd-to-geometric-ir.md)). So geometry checks run on the IR, without a CAD kernel,
+and their results point back to prims and triangles:
+
+```sh
+pixi run cad2usd update testdata/assets/small_assembly.step -p out/m/model.usda
+pixi run geometric-ir analyse out/m/model.ir.json -o out/m/checked.ir.json   # infer parallel / coaxial / ... faces
+# add propositions to "assertions" in out/m/checked.ir.json (geometric-ir verification contract), then:
+pixi run geometric-ir check out/m/checked.ir.json -o out/m/report.json
+pixi run cad2usd locate out/m/model.usda out/m/checked.ir.json out/m/report.json
+```
+
+`cad2usd locate` refuses a report whose document does not describe that USD. Face and definition ids are valid for one import
+only, so propositions written for one revision have to be re-targeted after a re-import.
 
 ## Tests and evaluation
 ```sh

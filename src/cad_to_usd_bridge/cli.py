@@ -4,6 +4,7 @@
     cad2usd update INPUT.step -p MODEL.usda [--dry-run]  layered import / re-import (v0.2)
     cad2usd held [restore|drop] ... -p MODEL.usda        list, restore or drop held edits
     cad2usd backups [restore NAME --step FILE] -p MODEL.usda
+    cad2usd locate MODEL.usda IR.json REPORT.json [--json]  geometric-ir results -> USD prims (ADR 0010)
 """
 from __future__ import annotations
 
@@ -206,10 +207,33 @@ def backups_main(argv: list[str]) -> int:
     return 0
 
 
+def locate_main(argv: list[str]) -> int:
+    from .ir_links import IRLinkError, dumps, format_located, locate_report
+
+    ap = argparse.ArgumentParser(
+        prog="cad2usd locate",
+        description="Show which USD prims and triangles each result of a geometric-ir verification report is "
+                    "about. IR.json is a copy of the IR document written with the USD (model.ir.json or "
+                    "<output>.ir.json) with propositions added; REPORT.json is `geometric-ir check IR.json`.")
+    ap.add_argument("usd", help="the USD written by cad2usd (MODEL.usda, or the one-shot output)")
+    ap.add_argument("ir", help="the IR document that was checked (with assertions)")
+    ap.add_argument("report", help="the verification report of that document")
+    ap.add_argument("--json", action="store_true", help="print JSON")
+    args = ap.parse_args(argv)
+    try:
+        results = locate_report(args.usd, args.ir, args.report)
+    except (IRLinkError, OSError, ValueError) as e:
+        print(f"cad2usd locate: error: {e}", file=sys.stderr)
+        return 2
+    print(dumps(results) if args.json else format_located(results), end="" if args.json else "\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv and argv[0] in ("update", "held", "backups"):
-        return {"update": update_main, "held": held_main, "backups": backups_main}[argv[0]](argv[1:])
+    if argv and argv[0] in ("update", "held", "backups", "locate"):
+        return {"update": update_main, "held": held_main, "backups": backups_main,
+                "locate": locate_main}[argv[0]](argv[1:])
     ap = argparse.ArgumentParser(
         prog="cad2usd", description="Convert a STEP file to OpenUSD. "
                                     "For layered import / re-import with edit retention: cad2usd update --help")

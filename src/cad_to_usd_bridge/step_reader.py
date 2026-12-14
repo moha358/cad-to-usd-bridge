@@ -11,20 +11,25 @@ gives them: linear RGB (OCCT converts STEP's sRGB values).
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from geometric_ir import Document, Occurrence
+from geometric_ir import dumps as ir_dumps
 from geometric_ir.adapters.occt import StepReadError, read_step_with_shapes
+from geometric_ir.adapters.occt import TessellationSettings as IRTessellation
 from geometric_ir.matching import UUID_SCHEME
 from OCP.TopoDS import TopoDS_Shape
+
+from .tessellate import TessellationSettings
 
 RGB = tuple[float, float, float]
 Matrix = tuple[tuple[float, ...], ...]  # 4x4, row-major, row-vector convention (USD's)
 
 IDENTITY: Matrix = ((1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0))
 
-__all__ = ["IDENTITY", "RGB", "Definition", "Matrix", "Node", "StepReadError", "StepScene", "provenance", "read_step"]
+__all__ = ["IDENTITY", "RGB", "Definition", "Matrix", "Node", "StepReadError", "StepScene", "provenance", "read_step", "write_ir"]
 
 
 @dataclass
@@ -61,7 +66,7 @@ class StepScene:
     root: Node
     definitions: dict[str, Definition]
     warnings: list[str] = field(default_factory=list)
-    ir: Document | None = None  # what was read, as a geometric-ir document (no tessellation)
+    ir: Document | None = None  # what was read, as a geometric-ir document (ADR 0010)
 
 
 def provenance(scene: StepScene) -> dict | None:
@@ -91,11 +96,26 @@ def _node(occ: Occurrence) -> Node:
     )
 
 
-def read_step(path: str | Path) -> StepScene:
-    doc, shapes = read_step_with_shapes(path, tessellation=None)  # USD meshes are made in tessellate.py
+def read_step(path: str | Path, tessellation: TessellationSettings | None = None) -> StepScene:
+    """Read ``path``. With ``tessellation``, geometric-ir meshes every definition with those settings
+    and records the approximation per face in ``scene.ir.discretisation``; ``tessellate.tessellate``
+    then reads the same triangulation (OCCT keeps it on the shape), so the IR describes the meshes
+    written to USD (ADR 0010)."""
+    settings = None if tessellation is None else IRTessellation(tessellation.linear_deflection,
+                                                                 tessellation.angular_deflection)
+    doc, shapes = read_step_with_shapes(path, tessellation=settings)
     definitions = {
         k: Definition(k, d.name, shapes[k], tuple(d.color) if d.color is not None else None, d.fingerprint)
         for k, d in doc.observed.definitions.items()
     }
     return StepScene(root=_node(doc.observed.root), definitions=definitions,
                      warnings=list(doc.provenance.warnings), ir=doc)
+
+
+def write_ir(scene: StepScene, path: str | Path) -> str:
+    """Write ``scene.ir`` as a validated ``.ir.json`` file; returns the SHA-256 of the bytes written."""
+    if scene.ir is None:
+        raise ValueError("the scene was not read through geometric-ir")
+    data = ir_dumps(scene.ir).encode()
+    Path(path).write_bytes(data)
+    return hashlib.sha256(data).hexdigest()

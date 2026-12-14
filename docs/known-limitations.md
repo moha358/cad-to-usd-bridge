@@ -17,6 +17,11 @@ Two ways to convert:
 - Settings (`--up-axis`, `--no-instancing`, deflections) are not stored in the project; pass the same ones on every update.
 - Only the edits on part occurrences were measured by the evaluation; edits on assemblies follow the same rules but are unmeasured (visibility on an assembly also hides its children).
 
+## Links to geometric-ir (`<output>.ir.json`, `cad2usd locate`)
+- IR ids (`occ_*`, `def_*`, face `f<i>`) are those of one read. They are rewritten with the IR document on every import, so propositions written against one revision must be re-targeted after a re-import. Occurrences keep their prim paths through matching, but faces have no identity across revisions (persistent naming is out of scope).
+- `primvars:cadBridge:irFace` adds one integer per triangle to every prototype mesh.
+- `cad2usd locate` maps a result to the prototype, the part occurrences that place it, and the number of triangles of a face. Results on assemblies, and per-occurrence results, are not mapped.
+
 ## Identity and naming (one-shot `cad2usd INPUT -o OUT`)
 - Prim names keep non-ASCII letters (e.g. Japanese part names). Reading such files needs USD 24.03 or later (checked: usd-core 26.11, Blender 5.3.0). Projects created before this change keep their earlier ASCII-only paths for parts already imported (matched parts keep their path); only new parts get the new names.
 - Prim names are the source names made USD-valid, with `_1`, `_2`… appended to duplicate siblings **in file order**. Deleting or reordering parts in a revised STEP can shift these names onto other parts. Use `cad2usd update` when edits must survive revisions.

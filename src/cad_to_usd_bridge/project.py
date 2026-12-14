@@ -26,7 +26,7 @@ from pxr import Sdf, UsdGeom, Vt
 from . import __version__
 from .convert import ConvertSettings
 from .matching import ASSEMBLY_FP, Decision, OccRecord, match
-from .step_reader import Node, provenance, read_step
+from .step_reader import Node, provenance, read_step, write_ir
 from .tessellate import tessellate
 from .usd_writer import _identifier, _unique, new_layer, write_usd
 
@@ -57,6 +57,10 @@ class ProjectFiles:
     @property
     def partmap(self) -> Path:
         return self._sibling(".partmap.json")
+
+    @property
+    def ir(self) -> Path:
+        return self._sibling(".ir.json")
 
     @property
     def report(self) -> Path:
@@ -155,7 +159,7 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
            dry_run: bool = False) -> dict:
     """Import `step` into the project whose root layer is `root` (first import or re-import)."""
     step, files = Path(step), ProjectFiles(Path(root))
-    scene = read_step(step)
+    scene = read_step(step, settings.tessellation)
     fps = {k: d.fingerprint for k, d in scene.definitions.items()}
 
     old = load_partmap(files)
@@ -277,7 +281,10 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
 
     # 2. generated layer
     meshes = {k: tessellate(d.shape, settings.tessellation) for k, d in scene.definitions.items()}
-    write_usd(scene, meshes, str(files.geom), settings.write, source_file=step.name, names=names)
+    ir_sha = write_ir(scene, files.ir)  # the geometric-ir document the generated layer links to (ADR 0010)
+    report["ir"] = {"file": files.ir.name, "sha256": ir_sha}
+    write_usd(scene, meshes, str(files.geom), settings.write, source_file=step.name, names=names,
+              ir_file=(files.ir.name, ir_sha))
 
     # 3. quarantine edits of unmatched occurrences (move, not copy)
     if quarantine_plan:

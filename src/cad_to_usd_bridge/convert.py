@@ -9,7 +9,7 @@ from pathlib import Path
 from pxr import Sdf
 
 from . import __version__
-from .step_reader import Node, provenance, read_step
+from .step_reader import Node, provenance, read_step, write_ir
 from .tessellate import MeshData, TessellationSettings, tessellate
 from .usd_writer import WriteSettings, write_usd
 
@@ -40,11 +40,14 @@ def convert(step_path: str | Path, usd_path: str | Path, settings: ConvertSettin
     if usd_path.exists() and not Sdf.Layer.Find(str(usd_path)):
         usd_path.unlink()  # a stale file from an earlier run; new_layer() handles layers open in-process
 
-    scene = read_step(step_path)
+    scene = read_step(step_path, settings.tessellation)
     t_read = time.perf_counter()
     meshes: dict[str, MeshData] = {k: tessellate(d.shape, settings.tessellation) for k, d in scene.definitions.items()}
     t_mesh = time.perf_counter()
-    parts = write_usd(scene, meshes, str(usd_path), settings.write, source_file=step_path.name)
+    ir_path = usd_path.with_suffix(".ir.json")  # the geometric-ir document of this read (ADR 0010)
+    ir_sha = write_ir(scene, ir_path)
+    parts = write_usd(scene, meshes, str(usd_path), settings.write, source_file=step_path.name,
+                      ir_file=(ir_path.name, ir_sha))
     t_write = time.perf_counter()
 
     warnings: list[str] = []
@@ -75,6 +78,7 @@ def convert(step_path: str | Path, usd_path: str | Path, settings: ConvertSettin
         "input": step_path.name,
         "output": usd_path.name,
         "provenance": provenance(scene),
+        "ir": {"file": ir_path.name, "sha256": ir_sha},
         "settings": {
             "linear_deflection_mm": settings.tessellation.linear_deflection,
             "angular_deflection_rad": settings.tessellation.angular_deflection,
