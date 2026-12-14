@@ -227,10 +227,11 @@ def test_finer_deflection_gives_more_triangles(convert_to):
 def test_output_is_deterministic(tmp_path):
     from cad_to_usd_bridge.convert import convert
 
-    a, b = tmp_path / "a.usda", tmp_path / "b.usda"
+    a, b = tmp_path / "a" / "m.usda", tmp_path / "b" / "m.usda"  # same name: the USD names its IR file
     convert(ASSETS / "small_assembly.step", a)
     convert(ASSETS / "small_assembly.step", b)
     assert a.read_bytes() == b.read_bytes()
+    assert a.with_suffix(".ir.json").read_bytes() == b.with_suffix(".ir.json").read_bytes()
 
 
 def test_usdc_output(convert_to):

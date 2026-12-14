@@ -14,9 +14,10 @@ from OCP.BRepLib import BRepLib_ToolTriangulatedShape
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.GProp import GProp_GProps
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
-from OCP.TopExp import TopExp_Explorer
+from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS, TopoDS_Shape
+from OCP.TopTools import TopTools_IndexedMapOfShape
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,7 @@ class MeshData:
     points: list[tuple[float, float, float]] = field(default_factory=list)
     normals: list[tuple[float, float, float]] = field(default_factory=list)
     face_vertex_indices: list[int] = field(default_factory=list)
+    triangle_faces: list[int] = field(default_factory=list)  # per triangle: B-Rep face index (IR face_id f<i>)
     faces_total: int = 0
     faces_missing: int = 0  # B-Rep faces that produced no triangulation
     max_deflection: float = 0.0  # largest deflection OCCT reports for the triangulated faces (mm)
@@ -58,6 +60,8 @@ def tessellate(shape: TopoDS_Shape, settings: TessellationSettings) -> MeshData:
     BRepGProp.SurfaceProperties_s(shape, props)
     mesh.brep_area = props.Mass()
 
+    face_index = TopTools_IndexedMapOfShape()  # the numbering geometric-ir uses for face ids
+    TopExp.MapShapes_s(shape, TopAbs_FACE, face_index)
     exp = TopExp_Explorer(shape, TopAbs_FACE)
     while exp.More():
         face = TopoDS.Face(exp.Current())
@@ -85,4 +89,5 @@ def tessellate(shape: TopoDS_Shape, settings: TessellationSettings) -> MeshData:
             if reversed_:
                 b, c = c, b
             mesh.face_vertex_indices.extend((base + a - 1, base + b - 1, base + c - 1))
+        mesh.triangle_faces.extend([face_index.FindIndex(face) - 1] * tri.NbTriangles())
     return mesh

@@ -26,12 +26,12 @@ Since [ADR 0008](../adr/0008-read-and-match-through-geometric-ir.md) the reading
 Layout (ADR 0004):
 
 ```
-/<Root>                     Xform, defaultPrim, kind=assembly, cadBridge:sourceFile
+/<Root>                     Xform, defaultPrim, kind=assembly, cadBridge:sourceFile, cadBridge:irDocument, cadBridge:irSha256, cadBridge:irOccurrence
     /Prototypes             class Scope (abstract, not rendered)
-        /<Def>              Xform, cadBridge:definitionName
-            /Mesh           Mesh: points (mm, definition coordinates), normals (vertex), subdivisionScheme=none
+        /<Def>              Xform, cadBridge:definitionName, cadBridge:irDefinition
+            /Mesh           Mesh: points (mm, definition coordinates), normals (vertex), subdivisionScheme=none, primvars:cadBridge:irFace (uniform int: IR face index per triangle)
     /Looks                  Scope: one UsdPreviewSurface Material per distinct colour
-    /<Occurrence>           Xform, xformOp:transform (always, identity included; ADR 0007), cadBridge:sourceName
+    /<Occurrence>           Xform, xformOp:transform (always, identity included; ADR 0007), cadBridge:sourceName, cadBridge:irOccurrence
         (part)              references </Root/Prototypes/<Def>>, instanceable if the definition is shared (ADR 0006), material:binding, primvars:displayColor
         (assembly)          children occurrences
 ```
@@ -39,10 +39,11 @@ Layout (ADR 0004):
 - Stage metadata: `metersPerUnit = 0.001`, `upAxis = Z` (CAD convention). `--up-axis Y` sets `upAxis = Y` **and** rotates the root −90° about X, so the model is upright in Y-up tools (metadata alone does not move geometry).
 - Prim names: the source name (NFC-normalised) with each character that cannot appear in a prim name replaced by `_`, and a leading `_` if the name cannot start as it is. Non-ASCII letters are kept (`球体` stays `球体`; USD 24.03+ allows UTF-8 prim names); for ASCII names this equals `Tf.MakeValidIdentifier`. Duplicate siblings get `_1`, `_2`… in file order. **Not stable across revisions** in the one-shot conversion; `cad2usd update` assigns names through matching and keeps them ([identity-matching.md](identity-matching.md)).
 - Material and displayColor live on the **occurrence**, not inside the prototype: they can differ per occurrence and can be overridden per occurrence from a stronger layer ([layers.md](layers.md)).
-- Output is deterministic: same input and settings → byte-identical `.usda` (tested).
+- Output is deterministic: same input and settings → byte-identical `.usda` and `.ir.json` (tested).
+- **Links to geometric-ir** ([ADR 0010](../adr/0010-link-usd-to-geometric-ir.md)): the IR document of the same read is written next to the USD (`<output>.ir.json`; `model.ir.json` in a project). `cadBridge:ir*` attributes give each prim its IR id, and `primvars:cadBridge:irFace` gives each triangle its B-Rep face, so a geometric-ir result on a definition or face can be found in the USD (`cad2usd locate`). The ids belong to that document only; they are rewritten on every import.
 
 ## 4. Report (`<output>.report.json`)
-Settings, units, source provenance (file SHA-256, the file's length unit, extractor and OCCT versions), counts (part occurrences, assemblies, definitions, triangles), per-part records (prim path, source name, XDE label, prototype, colour) and per-definition approximation figures (triangles, OCCT-reported max deflection, B-Rep vs mesh area), warnings, timing. The per-part records are the v0.1 part map; they are not yet revision-stable.
+Settings, units, source provenance (file SHA-256, the file's length unit, extractor and OCCT versions), the IR document written (`ir`: file name and SHA-256), counts (part occurrences, assemblies, definitions, triangles), per-part records (prim path, source name, XDE label, prototype, colour) and per-definition approximation figures (triangles, OCCT-reported max deflection, B-Rep vs mesh area), warnings, timing. The per-part records are the v0.1 part map; they are not yet revision-stable.
 
 ## 5. Checks (CI: `pixi run test`)
 Expected values come from `testdata/assets/manifest.json` and `testdata/pair_v0`, not from the converter.

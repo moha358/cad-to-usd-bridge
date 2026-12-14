@@ -11,6 +11,16 @@ Layout (see docs/design/conversion-pipeline.md):
 Part occurrences reference their prototype and are instanceable (unless instancing is off).
 Material bindings and displayColor are authored on the occurrence prim, so later layers can
 override them per occurrence.
+
+Links to the geometric-ir document of the same read (ADR 0010), when one was written:
+
+    root          cadBridge:irDocument, cadBridge:irSha256   the .ir.json file and its SHA-256
+    occurrences   cadBridge:irOccurrence                     IR occ_id (root included)
+    prototypes    cadBridge:irDefinition                     IR definition_id
+    meshes        primvars:cadBridge:irFace (uniform int)    per triangle: IR face index (face_id f<i>)
+
+IR ids are scoped to that document: they are rewritten with it on every import, and are not
+stable across revisions (prim paths are, for matched occurrences).
 """
 from __future__ import annotations
 
@@ -87,9 +97,11 @@ def _color_key(c: RGB) -> tuple[int, int, int]:
 
 
 def write_usd(scene: StepScene, meshes: dict[str, MeshData], out_path: str, settings: WriteSettings,
-              source_file: str = "", names: dict[int, str] | None = None) -> list[PartRecord]:
+              source_file: str = "", names: dict[int, str] | None = None,
+              ir_file: tuple[str, str] | None = None) -> list[PartRecord]:
     """Write the scene. `names` optionally maps id(node) -> prim name (stable names from matching);
-    nodes without an entry get the v0.1 name: source name + order-based suffix."""
+    nodes without an entry get the v0.1 name: source name + order-based suffix. `ir_file` is the
+    (file name, SHA-256) of the IR document written for this read; with it, IR ids are authored."""
     layer = new_layer(out_path)
     stage = Usd.Stage.Open(layer)
     UsdGeom.SetStageMetersPerUnit(stage, UsdGeom.LinearUnits.millimeters)
@@ -105,6 +117,10 @@ def write_usd(scene: StepScene, meshes: dict[str, MeshData], out_path: str, sett
         root.AddRotateXOp().Set(-90.0)
     if source_file:
         root.GetPrim().CreateAttribute(ATTR_PREFIX + "sourceFile", Sdf.ValueTypeNames.String).Set(source_file)
+    if ir_file:
+        root.GetPrim().CreateAttribute(ATTR_PREFIX + "irDocument", Sdf.ValueTypeNames.String).Set(ir_file[0])
+        root.GetPrim().CreateAttribute(ATTR_PREFIX + "irSha256", Sdf.ValueTypeNames.String).Set(ir_file[1])
+        root.GetPrim().CreateAttribute(ATTR_PREFIX + "irOccurrence", Sdf.ValueTypeNames.String).Set(scene.root.occ_id)
 
     reserved = {"Prototypes", "Looks"}
 
@@ -118,7 +134,9 @@ def write_usd(scene: StepScene, meshes: dict[str, MeshData], out_path: str, sett
         proto_path[key] = p
         xf = UsdGeom.Xform.Define(stage, p)
         xf.GetPrim().CreateAttribute(ATTR_PREFIX + "definitionName", Sdf.ValueTypeNames.String).Set(d.name)
-        _write_mesh(stage, p.AppendChild("Mesh"), meshes[key])
+        if ir_file:
+            xf.GetPrim().CreateAttribute(ATTR_PREFIX + "irDefinition", Sdf.ValueTypeNames.String).Set(key)
+        _write_mesh(stage, p.AppendChild("Mesh"), meshes[key], with_ir_faces=bool(ir_file))
 
     # Materials: one per distinct colour.
     looks_path = root_path.AppendChild("Looks")
@@ -169,6 +187,8 @@ def write_usd(scene: StepScene, meshes: dict[str, MeshData], out_path: str, sett
         xf.AddTransformOp().Set(Gf.Matrix4d(*[v for row in node.transform for v in row]))
         prim = xf.GetPrim()
         prim.CreateAttribute(ATTR_PREFIX + "sourceName", Sdf.ValueTypeNames.String).Set(node.name)
+        if ir_file:
+            prim.CreateAttribute(ATTR_PREFIX + "irOccurrence", Sdf.ValueTypeNames.String).Set(node.occ_id)
         color = node.color or inherited_color
         if node.definition is None:
             child_used: set[str] = set()
@@ -196,7 +216,7 @@ def write_usd(scene: StepScene, meshes: dict[str, MeshData], out_path: str, sett
     return records
 
 
-def _write_mesh(stage: Usd.Stage, path: Sdf.Path, m: MeshData) -> None:
+def _write_mesh(stage: Usd.Stage, path: Sdf.Path, m: MeshData, with_ir_faces: bool = False) -> None:
     mesh = UsdGeom.Mesh.Define(stage, path)
     mesh.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
     mesh.CreateOrientationAttr(UsdGeom.Tokens.rightHanded)
@@ -205,6 +225,10 @@ def _write_mesh(stage: Usd.Stage, path: Sdf.Path, m: MeshData) -> None:
     mesh.CreateFaceVertexIndicesAttr(Vt.IntArray(m.face_vertex_indices))
     mesh.CreateNormalsAttr(Vt.Vec3fArray([Gf.Vec3f(*n) for n in m.normals]))
     mesh.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
+    if with_ir_faces:
+        UsdGeom.PrimvarsAPI(mesh.GetPrim()).CreatePrimvar(
+            ATTR_PREFIX + "irFace", Sdf.ValueTypeNames.IntArray, UsdGeom.Tokens.uniform
+        ).Set(Vt.IntArray(m.triangle_faces))
     if m.points:
         xs, ys, zs = zip(*m.points)
         mesh.CreateExtentAttr(Vt.Vec3fArray([Gf.Vec3f(min(xs), min(ys), min(zs)), Gf.Vec3f(max(xs), max(ys), max(zs))]))
