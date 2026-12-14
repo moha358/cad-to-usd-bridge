@@ -1,0 +1,515 @@
+{
+  "pairs": "testdata/freecad_pairs",
+  "cases": [
+    {
+      "case": "fc_bolt_moved",
+      "explicit_ids": false,
+      "description": "FreeCAD: move one of four linked bolts to a new hole; it is the same part.",
+      "edits": 11,
+      "maintainable": 11,
+      "maintained": 10,
+      "retention": 0.9090909090909091,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 0,
+      "over_held": 1,
+      "over_hold_rate": 0.09090909090909091,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [
+          "Bolt3"
+        ],
+        "held_correct": [],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 11,
+        "maintainable": 11,
+        "maintained": 11,
+        "retention": 1.0,
+        "mis_inherited": 0,
+        "lost": 0,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 11,
+          "maintainable": 11,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 1,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 6,
+          "maintainable": 6,
+          "maintained": 5,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 1,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 11,
+          "maintainable": 11,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 1,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 10,
+          "cad_placement_kept": 10,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
+      }
+    },
+    {
+      "case": "fc_bolt_reuse",
+      "explicit_ids": false,
+      "description": "FreeCAD: delete the 2nd bolt, add a new bolt elsewhere (FreeCAD labels it Bolt004).",
+      "edits": 11,
+      "maintainable": 10,
+      "maintained": 10,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "Bolt2"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 11,
+        "maintainable": 10,
+        "maintained": 10,
+        "retention": 1.0,
+        "mis_inherited": 0,
+        "lost": 0,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 1
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 6,
+          "maintainable": 6,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 10,
+          "cad_placement_kept": 10,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
+      }
+    },
+    {
+      "case": "fc_bolt_reuse_last",
+      "explicit_ids": false,
+      "description": "FreeCAD: delete the last bolt, add a new bolt elsewhere; it gets the deleted bolt's label.",
+      "edits": 11,
+      "maintainable": 10,
+      "maintained": 10,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "Bolt4"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 11,
+        "maintainable": 10,
+        "maintained": 10,
+        "retention": 1.0,
+        "mis_inherited": 1,
+        "lost": 0,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 6,
+          "maintainable": 6,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 10,
+          "cad_placement_kept": 10,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
+      }
+    },
+    {
+      "case": "fc_gearbox",
+      "explicit_ids": false,
+      "description": "FreeCAD: delete the 2nd of four linked bolts, rename, move, shape change, add (AP214).",
+      "edits": 11,
+      "maintainable": 10,
+      "maintained": 10,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "Bolt2"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 11,
+        "maintainable": 10,
+        "maintained": 9,
+        "retention": 0.9,
+        "mis_inherited": 0,
+        "lost": 1,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 1
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 6,
+          "maintainable": 6,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 10,
+          "cad_placement_kept": 10,
+          "cad_moved_with_offset": 1,
+          "cad_placement_hidden": []
+        }
+      }
+    },
+    {
+      "case": "fc_gearbox_ap242",
+      "explicit_ids": false,
+      "description": "FreeCAD: as fc_gearbox, exported with the AP242 scheme.",
+      "edits": 11,
+      "maintainable": 10,
+      "maintained": 10,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "held_correct": 1,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [
+          "Bolt2"
+        ],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 11,
+        "maintainable": 10,
+        "maintained": 9,
+        "retention": 0.9,
+        "mis_inherited": 0,
+        "lost": 1,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 1
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 6,
+          "maintainable": 6,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 11,
+          "maintainable": 10,
+          "maintained": 10,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 1,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 10,
+          "cad_placement_kept": 10,
+          "cad_moved_with_offset": 1,
+          "cad_placement_hidden": []
+        }
+      }
+    },
+    {
+      "case": "fc_relabel",
+      "explicit_ids": false,
+      "description": "FreeCAD: rename every bolt; nothing moves.",
+      "edits": 11,
+      "maintainable": 11,
+      "maintained": 11,
+      "retention": 1.0,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 0,
+      "held_correct": 0,
+      "over_held": 0,
+      "over_hold_rate": 0.0,
+      "dropped_unreported": 0,
+      "details": {
+        "mis_inherited": [],
+        "lost": [],
+        "over_held": [],
+        "held_correct": [],
+        "dropped_unreported": []
+      },
+      "baseline": {
+        "edits": 11,
+        "maintainable": 11,
+        "maintained": 7,
+        "retention": 0.6363636363636364,
+        "mis_inherited": 0,
+        "lost": 4,
+        "held": 0,
+        "held_correct": 0,
+        "over_held": 0,
+        "over_hold_rate": 0.0,
+        "dropped_unreported": 0
+      },
+      "by_edit_type": {
+        "material": {
+          "edits": 11,
+          "maintainable": 11,
+          "maintained": 11,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "visibility": {
+          "edits": 6,
+          "maintainable": 6,
+          "maintained": 6,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": []
+        },
+        "transform": {
+          "edits": 11,
+          "maintainable": 11,
+          "maintained": 11,
+          "mis_inherited": 0,
+          "lost": 0,
+          "held": 0,
+          "over_held": 0,
+          "dropped_unreported": 0,
+          "mis_inherited_details": [],
+          "cad_placement_checked": 11,
+          "cad_placement_kept": 11,
+          "cad_moved_with_offset": 0,
+          "cad_placement_hidden": []
+        }
+      }
+    }
+  ],
+  "totals": {
+    "maintainable": 62,
+    "maintained": 61,
+    "mis_inherited": 0,
+    "lost": 0,
+    "held": 5,
+    "held_correct": 4,
+    "over_held": 1,
+    "dropped_unreported": 0
+  },
+  "baseline_totals": {
+    "maintained": 56,
+    "mis_inherited": 1,
+    "lost": 6
+  },
+  "edit_type_totals": {
+    "material": {
+      "edits": 66,
+      "maintainable": 62,
+      "maintained": 61,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 5,
+      "over_held": 1,
+      "dropped_unreported": 0
+    },
+    "visibility": {
+      "edits": 36,
+      "maintainable": 36,
+      "maintained": 35,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 1,
+      "over_held": 1,
+      "dropped_unreported": 0
+    },
+    "transform": {
+      "edits": 66,
+      "maintainable": 62,
+      "maintained": 61,
+      "mis_inherited": 0,
+      "lost": 0,
+      "held": 5,
+      "over_held": 1,
+      "dropped_unreported": 0,
+      "cad_placement_checked": 61,
+      "cad_placement_kept": 61,
+      "cad_moved_with_offset": 2
+    }
+  }
+}

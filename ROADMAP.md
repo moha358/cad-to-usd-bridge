@@ -19,9 +19,10 @@ applying; commands to list, restore, merge and drop held edits and to restore ba
 [Results](docs/evaluation/results.md) · [Layers](docs/design/layers.md) · [Matching](docs/design/identity-matching.md) · [ADR 0005](docs/adr/0005-reimport-layering-and-matching.md)
 
 ## Next
-- **Real CAD revisions.** All measurements so far use synthetic pairs. Revision pairs exported from real CAD
-  systems (with and without AP242 UUIDs) are the most important missing evidence. Contributions of shareable
-  pairs are welcome.
+- **Real CAD revisions.** Six revision pairs exported by FreeCAD are evaluated in CI
+  ([results](docs/evaluation/results-freecad.md)). They exposed a label reuse that mis-inherited an edit, now held
+  ([ADR 0009](docs/adr/0009-unique-names-among-identical-parts.md)). Pairs from commercial CAD systems, with and
+  without AP242 UUIDs, are the most important missing evidence. Contributions of shareable pairs are welcome.
 - **More edit types.** Material, visibility and transform edits are measured. Attribute edits and edits on
   assemblies next.
 - **Upstream reports.** Minimal reproductions for issues found while building this (Blender: materials bound
@@ -31,7 +32,7 @@ applying; commands to list, restore, merge and drop held edits and to restore ba
 ## In development
 **v0.3 — built on geometric-ir.** STEP reading and occurrence matching come from
 [geometric-ir](https://github.com/moha358/geometric-ir), pinned to a release
-([ADR 0008](docs/adr/0008-read-and-match-through-geometric-ir.md)). Gate: no change in `pixi run test` and
+([ADR 0008](docs/adr/0008-read-and-match-through-geometric-ir.md); `v0.1.2` since [ADR 0009](docs/adr/0009-unique-names-among-identical-parts.md)). Gate: no change in `pixi run test` and
 `pixi run eval` results. On the generated pairs, decisions, part maps and USD output are identical to v0.2.
 
 ## Not planned

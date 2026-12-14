@@ -43,6 +43,35 @@ def test_no_mis_inheritance(results):
     assert bad == {}
 
 
+# ------------------------------------------------------------------ pairs exported by FreeCAD
+FREECAD_PAIRS = ROOT / "testdata" / "freecad_pairs"
+
+
+@pytest.fixture(scope="module")
+def freecad_results(tmp_path_factory):
+    return {r["case"]: r for r in evaluate_all(FREECAD_PAIRS, tmp_path_factory.mktemp("eval_fc"))}
+
+
+def test_freecad_no_mis_inheritance(freecad_results):
+    expected = {d.name for d in FREECAD_PAIRS.iterdir() if (d / "truth.json").is_file()}
+    assert set(freecad_results) == expected and len(expected) >= 6
+    bad = {c: r["details"]["mis_inherited"] for c, r in freecad_results.items() if r["mis_inherited"]}
+    assert bad == {}
+
+
+def test_freecad_reused_label_is_held(freecad_results):
+    """FreeCAD gives a new bolt the deleted last bolt's label; its edits are held, not inherited
+    (geometric-ir ADR 0007)."""
+    r = freecad_results["fc_bolt_reuse_last"]
+    assert r["details"]["held_correct"] == ["Bolt4"] and r["maintained"] == r["maintainable"]
+
+
+def test_freecad_moved_identical_bolt_is_the_measured_over_hold(freecad_results):
+    """The cost of the same rule: a bolt that really moved among identical bolts is held."""
+    r = freecad_results["fc_bolt_moved"]
+    assert r["details"]["over_held"] == ["Bolt3"] and r["mis_inherited"] == 0
+
+
 def test_no_edit_silently_dropped(results):
     """Every edit is either on its part, or in the quarantine layer (reported). Nothing vanishes."""
     for c, r in results.items():

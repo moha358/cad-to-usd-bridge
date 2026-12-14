@@ -1,0 +1,295 @@
+{
+  "case": "fc_bolt_reuse_last",
+  "description": "FreeCAD: delete the last bolt, add a new bolt elsewhere; it gets the deleted bolt's label.",
+  "root": "Gearbox",
+  "explicit_ids": false,
+  "note": "Ground truth from FreeCAD internal object names (stable across edits, not exported). Same id = same physical part. pos is relative to the parent.",
+  "generator": "FreeCAD 26.3.0, OCCT 8.0.2, scheme AP214IS",
+  "revA": [
+    {
+      "id": "Housing",
+      "name": "Housing",
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Shaft",
+      "name": "Shaft",
+      "parent": null,
+      "pos": [
+        60.0,
+        30.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Cover",
+      "name": "Cover",
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        40.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bracket",
+      "name": "Bracket",
+      "parent": null,
+      "pos": [
+        110.0,
+        15.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt1",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        15.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt2",
+      "name": "Bolt001",
+      "parent": null,
+      "pos": [
+        40.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt3",
+      "name": "Bolt002",
+      "parent": null,
+      "pos": [
+        80.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt4",
+      "name": "Bolt003",
+      "parent": null,
+      "pos": [
+        105.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Motor",
+      "name": "Motor",
+      "parent": null,
+      "pos": [
+        20.0,
+        30.0,
+        10.0
+      ],
+      "kind": "assembly"
+    },
+    {
+      "id": "Stator",
+      "name": "Stator",
+      "parent": "Motor",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "MotorScrew1",
+      "name": "Screw",
+      "parent": "Motor",
+      "pos": [
+        -8.0,
+        0.0,
+        25.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "MotorScrew2",
+      "name": "Screw001",
+      "parent": "Motor",
+      "pos": [
+        8.0,
+        0.0,
+        25.0
+      ],
+      "kind": "part"
+    }
+  ],
+  "revB": [
+    {
+      "id": "Housing",
+      "name": "Housing",
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Shaft",
+      "name": "Shaft",
+      "parent": null,
+      "pos": [
+        60.0,
+        30.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Cover",
+      "name": "Cover",
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        40.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bracket",
+      "name": "Bracket",
+      "parent": null,
+      "pos": [
+        110.0,
+        15.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt1",
+      "name": "Bolt",
+      "parent": null,
+      "pos": [
+        15.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt2",
+      "name": "Bolt001",
+      "parent": null,
+      "pos": [
+        40.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt3",
+      "name": "Bolt002",
+      "parent": null,
+      "pos": [
+        80.0,
+        5.0,
+        10.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Motor",
+      "name": "Motor",
+      "parent": null,
+      "pos": [
+        20.0,
+        30.0,
+        10.0
+      ],
+      "kind": "assembly"
+    },
+    {
+      "id": "Stator",
+      "name": "Stator",
+      "parent": "Motor",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "MotorScrew1",
+      "name": "Screw",
+      "parent": "Motor",
+      "pos": [
+        -8.0,
+        0.0,
+        25.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "MotorScrew2",
+      "name": "Screw001",
+      "parent": "Motor",
+      "pos": [
+        8.0,
+        0.0,
+        25.0
+      ],
+      "kind": "part"
+    },
+    {
+      "id": "Bolt5",
+      "name": "Bolt003",
+      "parent": null,
+      "pos": [
+        60.0,
+        55.0,
+        10.0
+      ],
+      "kind": "part"
+    }
+  ],
+  "kept": [
+    "Bolt1",
+    "Bolt2",
+    "Bolt3",
+    "Bracket",
+    "Cover",
+    "Housing",
+    "Motor",
+    "MotorScrew1",
+    "MotorScrew2",
+    "Shaft",
+    "Stator"
+  ],
+  "deleted": [
+    "Bolt4"
+  ],
+  "added": [
+    "Bolt5"
+  ]
+}
