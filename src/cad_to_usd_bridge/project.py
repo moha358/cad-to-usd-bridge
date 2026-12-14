@@ -25,9 +25,8 @@ from pxr import Sdf, UsdGeom, Vt
 
 from . import __version__
 from .convert import ConvertSettings
-from .fingerprint import shape_fingerprint
-from .matching import ASSEMBLY_FP, Decision, NewOcc, OccRecord, changes_between, match_siblings
-from .step_reader import Node, read_step
+from .matching import ASSEMBLY_FP, Decision, OccRecord, match
+from .step_reader import Node, provenance, read_step
 from .tessellate import tessellate
 from .usd_writer import _identifier, _unique, new_layer, write_usd
 
@@ -70,6 +69,13 @@ class ProjectFiles:
 
 def _parent(path: str) -> str:
     return path.rsplit("/", 1)[0] or "/"
+
+
+def _walk(node: Node):
+    """`node` and its descendants, depth first (the order decisions are reported in)."""
+    yield node
+    for c in node.children:
+        yield from _walk(c)
 
 
 def load_partmap(files: ProjectFiles) -> dict | None:
@@ -150,14 +156,12 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
     """Import `step` into the project whose root layer is `root` (first import or re-import)."""
     step, files = Path(step), ProjectFiles(Path(root))
     scene = read_step(step)
-    fps = {k: shape_fingerprint(d.shape) for k, d in scene.definitions.items()}
-
-    def new_occ(n: Node) -> NewOcc:
-        return NewOcc(n, fps[n.definition] if n.is_part else ASSEMBLY_FP)
+    fps = {k: d.fingerprint for k, d in scene.definitions.items()}
 
     old = load_partmap(files)
     old_recs: list[OccRecord] = old["occurrences"] if old else []
     retired: list[str] = list(old["retired_paths"]) if old else []
+    rec_of = {r.path: r for r in old_recs}
     children_of: dict[str | None, list[OccRecord]] = {}
     for r in old_recs:
         children_of.setdefault(r.parent, []).append(r)
@@ -168,20 +172,16 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
 
     names: dict[int, str] = {}
     path_of: dict[int, str] = {}
-    decisions: list[Decision] = []
     unmatched_old: list[tuple[OccRecord, Decision]] = []
 
-    def descendants(rec: OccRecord) -> list[OccRecord]:
-        out = []
-        for c in children_of.get(rec.path, []):
-            out += [c] + descendants(c)
-        return out
+    # 1. match (geometric-ir), then 2. give every new occurrence its prim path
+    ir_decisions = match(old_recs, scene) if old else []
+    matched_to = {d.new: d.old for d in ir_decisions if d.status == "matched"}  # new occ_id -> old path
 
     def place_added(node: Node, parent_path: str, used: set[str]) -> None:
         leaf = _unique(_identifier(node.name), used)
         path = f"{parent_path.rstrip('/')}/{leaf}"
         names[id(node)], path_of[id(node)] = leaf, path
-        decisions.append(Decision("added", node.name, new_path=path))
         child_used = set(RESERVED) | _edit_children(edits_layer, path) | retired_leaves.get(path, set())
         for c in node.children:
             place_added(c, path, child_used)
@@ -189,33 +189,45 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
     def visit(old_parent: OccRecord | None, node: Node, path: str) -> None:
         """`node` is matched to `old_parent` (or new, if None) and sits at `path`."""
         olds = children_of.get(old_parent.path, []) if old_parent else []
-        news = [new_occ(c) for c in node.children]
-        pairs, unmatched = match_siblings(olds, news)
         used = set(RESERVED) | {o.leaf for o in olds} | retired_leaves.get(path, set()) | _edit_children(edits_layer, path)
-        for o, n, rule in pairs:
-            names[id(n.node)], path_of[id(n.node)] = o.leaf, o.path
-            decisions.append(Decision("matched", n.name, old_path=o.path, new_path=o.path, rule=rule,
-                                      changes=changes_between(o, n)))
-            visit(o, n.node, o.path)
-        for o, status, cands, reason in unmatched:
-            d = Decision(status, o.name, old_path=o.path, candidates=cands, reason=reason)
-            decisions.append(d)
-            unmatched_old.append((o, d))
-            for sub in descendants(o):
-                decisions.append(Decision("removed", sub.name, old_path=sub.path,
-                                          reason=f"parent {o.path} was {status}"))
-        matched_new = {id(n.node) for _, n, _ in pairs}
         for c in node.children:
-            if id(c) not in matched_new:
+            if c.occ_id in matched_to:
+                o = rec_of[matched_to[c.occ_id]]
+                names[id(c)], path_of[id(c)] = o.leaf, o.path
+                visit(o, c, o.path)
+        for c in node.children:
+            if c.occ_id not in matched_to:
                 place_added(c, path, used)
 
-    # root
     old_root = children_of.get(None, [None])[0]
     root_path = old_root.path if old_root else "/" + _identifier(scene.root.name)
     names[id(scene.root)], path_of[id(scene.root)] = root_path.lstrip("/"), root_path
-    decisions.append(Decision("matched" if old_root else "added", scene.root.name, old_path=root_path if old_root else None,
-                              new_path=root_path, rule="root" if old_root else None))
+    if old_root:
+        matched_to[scene.root.occ_id] = old_root.path
     visit(old_root, scene.root, root_path)
+
+    # 3. the report's decisions, in geometric-ir's order
+    new_path = {n.occ_id: path_of[id(n)] for n in _walk(scene.root)}
+    decisions: list[Decision] = []
+    if not old:
+        decisions = [Decision("added", n.name, new_path=new_path[n.occ_id]) for n in _walk(scene.root)]
+    for d in ir_decisions:
+        if d.status == "matched":
+            decisions.append(Decision("matched", d.name, old_path=d.old, new_path=d.old, rule=d.rule,
+                                      changes=list(d.changes)))
+        elif d.status == "added":
+            decisions.append(Decision("added", d.name, new_path=new_path[d.new]))
+        else:
+            dec = Decision(d.status, d.name, old_path=d.old, candidates=list(d.candidates), reason=d.reason)
+            decisions.append(dec)
+            if rec_of[d.old].parent in matched_to.values():  # not a descendant of an unmatched one
+                unmatched_old.append((rec_of[d.old], dec))
+
+    def descendants(rec: OccRecord) -> list[OccRecord]:
+        out = []
+        for c in children_of.get(rec.path, []):
+            out += [c] + descendants(c)
+        return out
 
     # edits that will be quarantined, and kept edits that may hide a CAD change
     quarantine_plan = []
@@ -246,6 +258,7 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
         "tool": "cad-to-usd-bridge", "version": __version__,
         "mode": "reimport" if old else "import", "dry_run": dry_run,
         "input": step.name, "previous_input": old["source"] if old else None,
+        "provenance": provenance(scene),
         "revision": (old["revision"] + 1) if old else 1,
         "summary": {**counts, "matched_by_rule": by_rule,
                     "edits_quarantined": len(quarantine_plan), "edits_to_review": len(review)},

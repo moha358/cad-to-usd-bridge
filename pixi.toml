@@ -11,6 +11,7 @@ pytest = "*"
 [pypi-dependencies]
 usd-core = "*"
 cad-to-usd-bridge = { path = ".", editable = true }
+geometric-ir = { git = "https://github.com/moha358/geometric-ir.git", tag = "v0.1.1" }
 
 [tasks]
 smoke = "python scripts/smoke_test.py"

@@ -28,6 +28,12 @@ applying; commands to list, restore, merge and drop held edits and to restore ba
   on instance prims are not applied on instanced import,
   [blender/blender#168120](https://projects.blender.org/blender/blender/issues/168120)).
 
+## In development
+**v0.3 — built on geometric-ir.** STEP reading and occurrence matching come from
+[geometric-ir](https://github.com/moha358/geometric-ir), pinned to a release
+([ADR 0008](docs/adr/0008-read-and-match-through-geometric-ir.md)). Gate: no change in `pixi run test` and
+`pixi run eval` results. On the generated pairs, decisions, part maps and USD output are identical to v0.2.
+
 ## Not planned
 Persistent naming of faces and edges, input formats other than STEP, writing back to CAD, a GUI or DCC plug-in,
 binary distribution of OCCT/OCP/OpenUSD. See [docs/scope.md](docs/scope.md).

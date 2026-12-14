@@ -13,7 +13,10 @@ from pxr import Sdf, Usd, UsdGeom
 
 from cad_to_usd_bridge.cli import main
 from cad_to_usd_bridge.evaluation import evaluate_all
-from cad_to_usd_bridge.matching import NewOcc, OccRecord, match_siblings
+from geometric_ir import Occurrence, PersistentId
+from geometric_ir.matching import match_occurrences
+
+from cad_to_usd_bridge.matching import ASSEMBLY_FP, OccRecord, old_tree
 from cad_to_usd_bridge.project import ProjectFiles, update
 from cad_to_usd_bridge.step_reader import Node, read_step
 
@@ -104,44 +107,59 @@ def test_sub_assembly_uuid_is_read():
 
 
 # ------------------------------------------------------------------ matching rules (unit)
+# The rules are geometric-ir's (and tested there); these check the part map -> occurrence tree
+# wiring: prim paths as old ids, fingerprints and UUIDs carried over.
+def _t(x):
+    return [1.0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 1.0, 0, x, 0, 0, 1.0]
+
+
 def _rec(name, fp="f", x=0.0, kind="part", uuid=None, path=None):
-    t = [1.0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 1.0, 0, x, 0, 0, 1.0]
-    return OccRecord(path or f"/R/{name}_{x:g}", "/R", kind, name, name, fp, t, uuid)
+    return OccRecord(path or f"/R/{name}_{x:g}", "/R", kind, name, name, fp, _t(x), uuid)
 
 
 def _new(name, fp="f", x=0.0, uuid=None):
-    t = ((1.0, 0, 0, 0), (0, 1.0, 0, 0), (0, 0, 1.0, 0), (x, 0, 0, 1.0))
-    return NewOcc(Node(name, t, definition="d", uuid=uuid), fp)
+    return name, fp, x, uuid
+
+
+def _match(old, new):
+    """[(old path, status, new x, rule)] for the children of /R."""
+    tree, old_fps = old_tree([OccRecord("/R", None, "assembly", "R", None, ASSEMBLY_FP, _t(0)), *old])
+    kids = [Occurrence(f"n{i}", name, "part", f"d{i}", tuple(_t(x)), None, "",
+                       PersistentId("ap242_uuid", uuid) if uuid else None)
+            for i, (name, _, x, uuid) in enumerate(new)]
+    new_root = Occurrence("nR", "R", "assembly", None, tuple(_t(0)), None, "", None, kids)
+    xs = {f"n{i}": x for i, (_, _, x, _) in enumerate(new)}
+    fps = {f"d{i}": fp for i, (_, fp, _, _) in enumerate(new)}
+    return [(d.old, d.status, xs.get(d.new), d.rule)
+            for d in match_occurrences(tree, new_root, old_fps, fps) if d.rule != "root"]
 
 
 def test_order_is_not_evidence():
     old = [_rec("Bolt", x=1), _rec("Bolt", x=2), _rec("Bolt", x=3)]
     new = [_new("Bolt", x=3), _new("Bolt", x=1)]  # middle one deleted, order reversed
-    pairs, unmatched = match_siblings(old, new)
-    assert {(o.path, n.node.transform[3][0]) for o, n, _ in pairs} == {("/R/Bolt_1", 1), ("/R/Bolt_3", 3)}
-    assert [(o.path, s) for o, s, _, _ in unmatched] == [("/R/Bolt_2", "removed")]
+    got = _match(old, new)
+    assert {(o, x) for o, s, x, _ in got if s == "matched"} == {("/R/Bolt_1", 1), ("/R/Bolt_3", 3)}
+    assert [(o, s) for o, s, _, _ in got if s != "matched"] == [("/R/Bolt_2", "removed")]
 
 
 def test_moved_member_of_same_name_group_is_ambiguous():
-    old = [_rec("Bolt", x=1), _rec("Bolt", x=2)]
-    new = [_new("Bolt", x=1), _new("Bolt", x=5)]
-    pairs, unmatched = match_siblings(old, new)
-    assert [o.path for o, _, _ in pairs] == ["/R/Bolt_1"]
-    assert [(o.path, s) for o, s, _, _ in unmatched] == [("/R/Bolt_2", "ambiguous")]
+    got = _match([_rec("Bolt", x=1), _rec("Bolt", x=2)], [_new("Bolt", x=1), _new("Bolt", x=5)])
+    assert [o for o, s, _, _ in got if s == "matched"] == ["/R/Bolt_1"]
+    assert [(o, s) for o, s, _, _ in got if s not in ("matched", "added")] == [("/R/Bolt_2", "ambiguous")]
 
 
 def test_unique_name_needs_shape_or_place():
     """Same unique name, but different shape AND different place: a replacement, not a match."""
-    pairs, unmatched = match_siblings([_rec("Cover", fp="a", x=0)], [_new("Cover", fp="b", x=9)])
-    assert pairs == [] and unmatched[0][1] == "ambiguous"
+    got = _match([_rec("Cover", fp="a", x=0)], [_new("Cover", fp="b", x=9)])
+    assert [s for _, s, _, _ in got] == ["ambiguous", "added"]
 
 
 def test_uuid_overrides_everything():
     """With IDs, a new UUID at the same name, shape and place is a different part."""
-    pairs, unmatched = match_siblings([_rec("Sensor", uuid="u1")], [_new("Sensor", uuid="u2")])
-    assert pairs == [] and unmatched[0][1] == "removed"
-    pairs, _ = match_siblings([_rec("Sensor", uuid="u1")], [_new("Renamed", fp="z", x=7, uuid="u1")])
-    assert [r for _, _, r in pairs] == ["uuid"]
+    got = _match([_rec("Sensor", uuid="u1")], [_new("Sensor", uuid="u2")])
+    assert [s for _, s, _, _ in got] == ["removed", "added"]
+    got = _match([_rec("Sensor", uuid="u1")], [_new("Renamed", fp="z", x=7, uuid="u1")])
+    assert [r for _, s, _, r in got if s == "matched"] == ["uuid"]
 
 
 # ------------------------------------------------------------------ project files

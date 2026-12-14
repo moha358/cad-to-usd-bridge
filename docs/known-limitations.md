@@ -31,10 +31,10 @@ Two ways to convert:
 - B-Rep faces that fail to triangulate are skipped and reported as warnings.
 
 ## Input and output
-- Input: STEP only (read by OCCT 7.9.3). AP242 PMI, metadata properties, layers and validation properties are not converted.
+- Input: STEP only (read by OCCT 7.9.3 through geometric-ir's adapter). AP242 PMI, metadata properties, layers and validation properties are not converted.
 - Units: output is always millimetres (`metersPerUnit = 0.001`).
 - Colours are converted to linear RGB (UsdPreviewSurface and `displayColor`); materials are simple colours only.
-- Large models are untested (performance is measured only on the small synthetic assets).
+- Large models are untested (performance is measured only on the small synthetic assets). Reading also builds geometric-ir's B-Rep summary, which made reading the synthetic assets about 2–10× slower (0.1–0.2 s each); its cost on large models is unmeasured.
 
 ## Platforms
 - Tested in CI on linux-64, linux-aarch64 and macOS arm64 with the locked pixi environment. Windows is untested.

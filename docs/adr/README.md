@@ -11,3 +11,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0005](0005-reimport-layering-and-matching.md) | Re-import layering and matching policy (v0.2) | Accepted |
 | [0006](0006-instancing-and-blender-materials.md) | Instance only shared definitions; no materials inside prototypes | Accepted |
 | [0007](0007-transform-edits-and-held-edit-tools.md) | Transform edits, and tools for held edits and backups | Accepted |
+| [0008](0008-read-and-match-through-geometric-ir.md) | Read STEP and match occurrences through geometric-ir | Accepted |
