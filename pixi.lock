@@ -331,7 +331,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zfp-1.0.1-h79e284d_6.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zlib-ng-2.3.3-hce19668_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda
-      - pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.1#8496adbedc82d0bb795ab30555bdf99960cdf50c
+      - pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.2#515daabdeae1dffccec3fb8c7e43b80b9b1163cd
       - pypi: https://files.pythonhosted.org/packages/68/37/01c0d76d58fc95e24d786e8399cffe352eb147e8d41dea49a923fca9c961/usd_core-26.11-cp312-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
       - pypi: ./
       linux-aarch64:
@@ -648,7 +648,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zfp-1.0.1-h6b5f512_6.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zlib-ng-2.3.3-h1024f78_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zstd-1.5.7-h9d15635_7.conda
-      - pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.1#8496adbedc82d0bb795ab30555bdf99960cdf50c
+      - pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.2#515daabdeae1dffccec3fb8c7e43b80b9b1163cd
       - pypi: https://files.pythonhosted.org/packages/ba/96/1cb21601562c49172b5ea2cbef7311859e6f0169836e1b6dbbae497bbbab/usd_core-26.11-cp312-none-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
       - pypi: ./
       osx-arm64:
@@ -908,7 +908,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zfp-1.0.1-hd8dcbb1_6.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
-      - pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.1#8496adbedc82d0bb795ab30555bdf99960cdf50c
+      - pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.2#515daabdeae1dffccec3fb8c7e43b80b9b1163cd
       - pypi: https://files.pythonhosted.org/packages/c6/dd/e6e06338160dd27be906157d433490b048a35a2db52fa90a42a172504141/usd_core-26.11-cp312-none-macosx_10_15_universal2.whl
       - pypi: ./
 packages:
@@ -2581,9 +2581,9 @@ packages:
   purls: []
   size: 609073
   timestamp: 1794968138455
-- pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.1#8496adbedc82d0bb795ab30555bdf99960cdf50c
+- pypi: git+https://github.com/moha358/geometric-ir.git?tag=v0.1.2#515daabdeae1dffccec3fb8c7e43b80b9b1163cd
   name: geometric-ir
-  version: 0.1.1
+  version: 0.1.2
   requires_python: '>=3.12'
 - conda: https://conda.anaconda.org/conda-forge/linux-64/gl2ps-1.4.2-h36e74d4_2.conda
   sha256: e28a214c71590a09f75f1aaccf5795bbcfb99b00c2d6ef55d34320b4f47485bd

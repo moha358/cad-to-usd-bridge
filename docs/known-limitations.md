@@ -5,9 +5,9 @@ Two ways to convert:
 - `cad2usd update INPUT -p MODEL.usda` — layered project with re-import and edit retention (v0.2).
 
 ## Re-import and edit retention (`cad2usd update`)
-- **Measured only on synthetic revision pairs** generated with CadQuery (9 cases, [results](evaluation/results.md)). Real CAD revisions, real exporters' naming and real AP242 UUIDs are untested.
+- **Measured only on generated revision pairs**: 9 made with CadQuery ([results](evaluation/results.md)) and 6 exported by FreeCAD 26.3 from documents edited by a script ([results](evaluation/results-freecad.md)). Both write STEP through OCCT. Revisions from commercial CAD systems, their naming and real AP242 UUIDs are untested; FreeCAD writes no occurrence UUIDs.
 - "No mis-inheritance" is a result on that finite test set, not a general guarantee.
-- Without persistent IDs, a member of a same-name group that **moved** is held, not kept (over-hold). A part moved to another parent is treated as removed + added (its edits are held).
+- Without persistent IDs, a member of a same-name group that **moved** is held, not kept (over-hold). The same applies to one of several identical parts with unique numbered names (FreeCAD's `Bolt001`, `Bolt002`, …), because a CAD system may give a new part a deleted part's label. A part moved to another parent is treated as removed + added (its edits are held).
 - Matching uses names, shape fingerprints (rounded global properties) and placements; a re-modelled part with the same look may not be recognised (then it is held, not mis-matched).
 - Persistent IDs: only AP242 `V4/V5_UUID_ATTRIBUTE` on occurrences (NAUO), read from the file text. Product-level UUIDs and PDM IDs are not used. A NAUO id that is not unique in the file is ignored (warning).
 - Edits are retained per occurrence prim. Edits inside instance prototypes, on faces, or on the generated `Prototypes`/`Looks` prims are not tracked.

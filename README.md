@@ -7,7 +7,7 @@ Convert STEP assemblies to OpenUSD so that **production-side edits survive desig
 
 *Rev A has a colour edit on each bolt; Rev B deletes the 2nd bolt. Re-applying edits by order-based prim path puts them on the wrong bolts; `cad2usd update` keeps each on its own bolt and holds the deleted bolt's edit for review. Reproduce: `pixi run demo`.*
 
-> Status: **v0.2 in development** — layered re-import with edit retention works on the synthetic revision pairs in this repository: **0 mis-inherited edits, 46/47 edits kept, 13/13 with explicit IDs** ([results](docs/evaluation/results.md)). Not yet tested on real CAD revisions. See [known limitations](docs/known-limitations.md).
+> Status: **v0.2 in development** — layered re-import with edit retention works on the synthetic revision pairs in this repository: **0 mis-inherited edits, 46/47 edits kept, 13/13 with explicit IDs** ([results](docs/evaluation/results.md)). On six revision pairs exported by FreeCAD: **0 mis-inherited, 61/62 kept, 1 over-held** ([results](docs/evaluation/results-freecad.md)). Not yet tested on revisions from commercial CAD systems. See [known limitations](docs/known-limitations.md).
 
 ## Motivation
 Many CAD-to-USD converters exist. The goal here is not conversion itself but safe re-import:

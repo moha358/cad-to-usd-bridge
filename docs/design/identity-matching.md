@@ -37,7 +37,10 @@ Per parent, in this order; each rule only sees what earlier rules left.
 2. **exact** — same kind, name, fingerprint and placement, and the pair is unique both ways.
 3. **unique_name** — the name occurs exactly once among all old siblings and once among all new siblings, same
    kind, **and** at least one of fingerprint / placement is unchanged. (Name alone is not enough: a different part
-   at a different place under the same name is a replacement.)
+   at a different place under the same name is a replacement.) **Among identical parts** (the fingerprint is
+   shared by two or more part siblings, old or new) the placement must be unchanged: CAD systems number
+   duplicate labels (`Bolt`, `Bolt001`, …) and FreeCAD gives a new part a deleted part's label
+   ([ADR 0009](../adr/0009-unique-names-among-identical-parts.md)).
 4. **renamed** — parts only: same fingerprint and placement, unique both ways, the old name does not occur among
    the new siblings and the new name does not occur among the old siblings.
 
@@ -55,6 +58,9 @@ occurrence are removed with it.
 - A member of a same-name group that **moved** (e.g. one of two `Bearing`s) is ambiguous without IDs, even if a
   human would pair it: name and shape are shared by the group, and the placement changed. Its edits are held
   (over-hold). With UUIDs it is matched.
+- The same holds for one of several **identical parts with unique, numbered names** (FreeCAD's `Bolt002` among
+  `Bolt`, `Bolt001`, `Bolt003`) that moved: held without IDs (`fc_bolt_moved`). Otherwise a new bolt that got a
+  deleted bolt's label would inherit its edits (`fc_bolt_reuse_last`).
 - A part replaced by a new part with the same name, shape and place, but a new UUID (`uuid_replaced`), is held:
   with IDs, the ID wins over geometry.
 - Sub-assemblies match by name (fingerprint is a constant), so a moved sub-assembly with a unique name keeps its
