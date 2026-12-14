@@ -67,7 +67,7 @@ pixi run cad2usd update testdata/pairs/delete_middle/revB.step -p out/demo/model
 reimport of revB.step (previous: revA.step, revision 1) -- DRY RUN, nothing written
   matched 8 (exact 7, root 1), added 0, removed 1, ambiguous 0
   edits to quarantine: 1, kept edits on changed parts to review: 0
-  - removed   /Gearbox/Bolt_1  [no candidate in the new file]
+  - removed   /Gearbox/Bolt_1  [no candidate in the new revision]
   ! hold edits of /Gearbox/Bolt_1 (removed): material:binding
 ```
 
@@ -88,7 +88,7 @@ Every remaining bolt keeps its own material. The deleted bolt's edit is not atta
 
 ```usda
 over "Bolt_1" (
-    customData = { dictionary cadBridgeQuarantine = { string status = "removed"  string reason = "no candidate in the new file" ... } }
+    customData = { dictionary cadBridgeQuarantine = { string status = "removed"  string reason = "no candidate in the new revision" ... } }
 )
 {
     rel material:binding = </Gearbox/UserLooks/Yellow>
