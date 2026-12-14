@@ -304,3 +304,17 @@ def test_japanese_part_names_in_output(tmp_path):
     for path, source in (("/組立/球体", "球体"), ("/組立/ベース板", "ベース板")):
         prim = stage.GetPrimAtPath(path)
         assert prim and prim.GetAttribute("cadBridge:sourceName").Get() == source, path
+
+
+def test_report_records_source_provenance(tmp_path):
+    """The source is identified by content (SHA-256) and the extractor by name and version, as
+    geometric-ir records them (ADR 0008)."""
+    import hashlib
+
+    from cad_to_usd_bridge.convert import convert
+
+    step = ASSETS / "small_assembly.step"
+    prov = convert(step, tmp_path / "m.usda")["provenance"]
+    assert prov["source_sha256"] == hashlib.sha256(step.read_bytes()).hexdigest()
+    assert prov["source_format"] == "STEP" and prov["source_length_unit"] == "mm"
+    assert prov["extractor"]["name"] == "geometric-ir-occt" and prov["extractor"]["version"]

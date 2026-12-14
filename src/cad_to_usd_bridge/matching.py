@@ -1,6 +1,7 @@
 """Match occurrences of a previous import (part map records) to a newly read STEP tree.
 
-Rules are applied per parent, in this order (docs/design/identity-matching.md):
+The rules are geometric-ir's occurrence matching (ADR 0008), applied per matched parent
+(docs/design/identity-matching.md):
 
 1. uuid          explicit AP242 occurrence UUID, 1:1. If the new file carries UUIDs, an old
                  occurrence whose UUID is gone is REMOVED (no fallback to weaker signals).
@@ -13,16 +14,23 @@ Rules are applied per parent, in this order (docs/design/identity-matching.md):
 Everything else is not matched. An old occurrence that still has plausible candidates (same
 name or same shape) is AMBIGUOUS; one without candidates is REMOVED. Both are quarantined by
 the caller, never attached to another part. Sibling order is never used as evidence.
+
+The previous import is kept as part map records, not as an IR document: this module rebuilds the
+old occurrence tree from them, with prim paths as occurrence ids, so decisions name old prims
+directly.
 """
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import asdict, dataclass, field
 
-from .step_reader import Node
+from geometric_ir import Occurrence, PersistentId
+from geometric_ir.matching import ASSEMBLY_FINGERPRINT, UUID_SCHEME
+from geometric_ir.matching import Decision as IRDecision
+from geometric_ir.matching import match_occurrences
 
-TOL = 1e-4  # placement comparison, mm (and unitless for the rotation entries)
-ASSEMBLY_FP = "assembly"
+from .step_reader import StepScene
+
+ASSEMBLY_FP = ASSEMBLY_FINGERPRINT
 
 
 @dataclass
@@ -44,30 +52,6 @@ class OccRecord:
 
 
 @dataclass
-class NewOcc:
-    """A node of the new STEP tree with the signals used for matching."""
-
-    node: Node
-    fingerprint: str
-
-    @property
-    def kind(self) -> str:
-        return "part" if self.node.is_part else "assembly"
-
-    @property
-    def name(self) -> str:
-        return self.node.name
-
-    @property
-    def uuid(self) -> str | None:
-        return self.node.uuid
-
-    @property
-    def transform(self) -> list[float]:
-        return [v for row in self.node.transform for v in row]
-
-
-@dataclass
 class Decision:
     status: str  # matched | ambiguous | removed | added
     name: str
@@ -82,89 +66,32 @@ class Decision:
         return {k: v for k, v in asdict(self).items() if v not in (None, [])}
 
 
-def same_place(a: list[float], b: list[float]) -> bool:
-    return all(abs(x - y) <= TOL for x, y in zip(a, b))
-
-
-def changes_between(o: OccRecord, n: NewOcc) -> list[str]:
-    out = []
-    if o.name != n.name:
-        out.append("renamed")
-    if not same_place(o.transform, n.transform):
-        out.append("moved")
-    if o.kind == "part" and o.fingerprint != n.fingerprint:
-        out.append("shape_changed")
-    return out
-
-
-def match_siblings(old: list[OccRecord], new: list[NewOcc]) -> tuple[list[tuple[OccRecord, NewOcc, str]],
-                                                                       list[tuple[OccRecord, str, list[str], str]]]:
-    """Returns (pairs as (old, new, rule), unmatched old as (old, status, candidate names, reason)).
-    New occurrences not in a pair are additions."""
-    rem_old = list(old)
-    rem_new = list(new)
-    pairs: list[tuple[OccRecord, NewOcc, str]] = []
-    unmatched: list[tuple[OccRecord, str, list[str], str]] = []
-
-    def take(o: OccRecord, n: NewOcc, rule: str) -> None:
-        pairs.append((o, n, rule))
-        rem_old.remove(o)
-        rem_new.remove(n)
-
-    # 1. explicit UUIDs
-    if any(n.uuid for n in new):
-        by_uuid = Counter(n.uuid for n in new if n.uuid)
-        for o in [o for o in rem_old if o.uuid]:
-            cands = [n for n in rem_new if n.uuid == o.uuid and n.kind == o.kind]
-            if len(cands) == 1 and by_uuid[o.uuid] == 1:
-                take(o, cands[0], "uuid")
-            else:
-                rem_old.remove(o)
-                reason = "UUID not present in the new file" if not cands else "UUID is not unique in the new file"
-                unmatched.append((o, "removed" if not cands else "ambiguous", [n.name for n in cands], reason))
-
-    # 2. exact: same name, shape and placement, unique both ways
-    def exact(o: OccRecord, n: NewOcc) -> bool:
-        return (o.kind == n.kind and o.name == n.name and o.fingerprint == n.fingerprint
-                and same_place(o.transform, n.transform))
-
-    for o in list(rem_old):
-        cands = [n for n in rem_new if exact(o, n)]
-        if len(cands) == 1 and sum(exact(x, cands[0]) for x in rem_old) == 1:
-            take(o, cands[0], "exact")
-
-    # 3. name unique on both sides (counted over the full sibling sets), plus shape or placement unchanged
-    old_names = Counter(o.name for o in old)
-    new_names = Counter(n.name for n in new)
-    for o in list(rem_old):
-        if old_names[o.name] != 1 or new_names[o.name] != 1:
-            continue
-        cands = [n for n in rem_new if n.name == o.name and n.kind == o.kind]
-        if len(cands) != 1:
-            continue
-        n = cands[0]
-        if o.fingerprint == n.fingerprint or same_place(o.transform, n.transform):
-            take(o, n, "unique_name")
-
-    # 4. renamed part: same shape and placement, unique both ways, names do not survive
-    def same_body(o: OccRecord, n: NewOcc) -> bool:
-        return (o.kind == n.kind == "part" and o.fingerprint == n.fingerprint
-                and same_place(o.transform, n.transform))
-
-    for o in [o for o in rem_old if o.kind == "part"]:
-        if new_names[o.name]:
-            continue
-        cands = [n for n in rem_new if same_body(o, n) and not old_names[n.name]]
-        if len(cands) == 1 and sum(same_body(x, cands[0]) for x in rem_old) == 1:
-            take(o, cands[0], "renamed")
-
-    # leftovers
-    for o in rem_old:
-        cands = [n for n in rem_new if n.kind == o.kind and (n.name == o.name or
-                                                              (o.kind == "part" and n.fingerprint == o.fingerprint))]
-        if cands:
-            unmatched.append((o, "ambiguous", sorted(n.name for n in cands),
-                              "candidates exist but no rule identifies one with enough evidence"))
+def old_tree(records: list[OccRecord]) -> tuple[Occurrence, dict[str, str]]:
+    """The previous import as an occurrence tree whose occ_ids are prim paths, and the part
+    fingerprints keyed by the same paths (the tree's definition ids)."""
+    nodes: dict[str, Occurrence] = {}
+    root: Occurrence | None = None
+    for r in records:  # parents are recorded before their children
+        pid = PersistentId(UUID_SCHEME, r.uuid) if r.uuid else None
+        occ = Occurrence(r.path, r.name, r.kind, r.path if r.kind == "part" else None,
+                         tuple(float(v) for v in r.transform), None, "", pid)
+        nodes[r.path] = occ
+        if r.parent is None:
+            if root is not None:
+                raise ValueError("part map has more than one root")
+            root = occ
         else:
-            unmatched.append((o, "removed", [], "no candidate in the new file"))
-    return pairs, unmatched
+            nodes[r.parent].children.append(occ)
+    if root is None:
+        raise ValueError("part map has no root")
+    return root, {r.path: r.fingerprint for r in records if r.kind == "part"}
+
+
+def match(records: list[OccRecord], scene: StepScene) -> list[IRDecision]:
+    """Match the previous import against a new read. ``old`` in each decision is a prim path of
+    the previous import, ``new`` an occ_id of ``scene.ir``."""
+    if scene.ir is None:
+        raise ValueError("the scene was not read through geometric-ir")
+    root, old_fps = old_tree(records)
+    new_fps = {k: d.fingerprint for k, d in scene.definitions.items()}
+    return match_occurrences(root, scene.ir.observed.root, old_fps, new_fps)

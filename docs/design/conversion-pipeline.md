@@ -3,14 +3,15 @@
 Status: **Implemented in v0.1** (`src/cad_to_usd_bridge/`). Output layout decision: [ADR 0004](../adr/0004-usd-output-layout.md) (Accepted).
 
 ```
-STEP ──OCCT XDE──▶ scene model ──BRepMesh──▶ meshes ──pxr──▶ USD layer + report.json
+STEP ──geometric-ir (OCCT XDE)──▶ scene model ──BRepMesh──▶ meshes ──pxr──▶ USD layer + report.json
      step_reader.py           tessellate.py          usd_writer.py      convert.py
 ```
 
 ## 1. Read (`step_reader.py`)
+Since [ADR 0008](../adr/0008-read-and-match-through-geometric-ir.md) the reading is done by [geometric-ir](https://github.com/moha358/geometric-ir)'s OCCT adapter, which returns an IR document plus each definition's shape; `step_reader.py` turns that into the model below. The rules are unchanged:
 - `STEPCAFControl_Reader` with names and colours on, into an XDE document whose **length unit is set to 1 mm** before transfer. OCCT converts files in other units (metres, inches) while reading. Tested with a metre-unit variant of `plate.step`.
 - The XDE tree becomes a small model:
-  - `Definition`: a shape referenced by one or more occurrences (STEP product with geometry). Key = XDE label entry (unique within one read; **not** stable across revisions).
+  - `Definition`: a shape referenced by one or more occurrences (STEP product with geometry). Key = IR `definition_id` (unique within one read; **not** stable across revisions). Carries the shape fingerprint used in matching.
   - `Node`: an occurrence. Assemblies have children; parts point to a `Definition`. Transform = component location relative to the parent (4×4, mm).
 - Colours: occurrence-level colour if the file has one, otherwise the definition's. OCCT returns **linear RGB** (it converts STEP's sRGB values); USD wants linear, so values pass through unchanged.
 - One free assembly → it becomes the root. A single part, or several free shapes → wrapped in a root named after the file.
@@ -41,7 +42,7 @@ Layout (ADR 0004):
 - Output is deterministic: same input and settings → byte-identical `.usda` (tested).
 
 ## 4. Report (`<output>.report.json`)
-Settings, units, counts (part occurrences, assemblies, definitions, triangles), per-part records (prim path, source name, XDE label, prototype, colour) and per-definition approximation figures (triangles, OCCT-reported max deflection, B-Rep vs mesh area), warnings, timing. The per-part records are the v0.1 part map; they are not yet revision-stable.
+Settings, units, source provenance (file SHA-256, the file's length unit, extractor and OCCT versions), counts (part occurrences, assemblies, definitions, triangles), per-part records (prim path, source name, XDE label, prototype, colour) and per-definition approximation figures (triangles, OCCT-reported max deflection, B-Rep vs mesh area), warnings, timing. The per-part records are the v0.1 part map; they are not yet revision-stable.
 
 ## 5. Checks (CI: `pixi run test`)
 Expected values come from `testdata/assets/manifest.json` and `testdata/pair_v0`, not from the converter.

@@ -105,4 +105,4 @@ All run in CI on linux-64, linux-aarch64 and macOS arm64, together with the READ
 Index: [docs/README.md](docs/README.md)
 
 ## License
-Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party dependencies (OCCT, OCP, CadQuery, OpenUSD) are installed by pixi and not redistributed; see [ADR 0002](docs/adr/0002-code-license.md).
+Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party dependencies (OCCT, OCP, CadQuery, OpenUSD, and [geometric-ir](https://github.com/moha358/geometric-ir) for STEP reading and occurrence matching) are installed by pixi and not redistributed; see [ADR 0002](docs/adr/0002-code-license.md).

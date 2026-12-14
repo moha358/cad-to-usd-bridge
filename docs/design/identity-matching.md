@@ -1,6 +1,6 @@
 # Design: part identity and matching (v1, v0.2)
 
-Status: **implemented** (`src/cad_to_usd_bridge/matching.py`, used by `project.py`). Replaces Draft v0
+Status: **implemented**. The rules run in [geometric-ir](https://github.com/moha358/geometric-ir) (`geometric_ir.matching`); `src/cad_to_usd_bridge/matching.py` rebuilds the previous import from the part map for it, and `project.py` assigns prim paths ([ADR 0008](../adr/0008-read-and-match-through-geometric-ir.md)). Replaces Draft v0
 (hypotheses before implementation). Measured on synthetic pairs only: [evaluation/results.md](../evaluation/results.md).
 
 ## Problem

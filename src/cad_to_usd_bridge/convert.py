@@ -9,7 +9,7 @@ from pathlib import Path
 from pxr import Sdf
 
 from . import __version__
-from .step_reader import Node, read_step
+from .step_reader import Node, provenance, read_step
 from .tessellate import MeshData, TessellationSettings, tessellate
 from .usd_writer import WriteSettings, write_usd
 
@@ -74,6 +74,7 @@ def convert(step_path: str | Path, usd_path: str | Path, settings: ConvertSettin
         "version": __version__,
         "input": step_path.name,
         "output": usd_path.name,
+        "provenance": provenance(scene),
         "settings": {
             "linear_deflection_mm": settings.tessellation.linear_deflection,
             "angular_deflection_rad": settings.tessellation.angular_deflection,
