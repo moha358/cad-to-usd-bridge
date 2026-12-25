@@ -40,13 +40,19 @@ Per parent, in this order; each rule only sees what earlier rules left.
    at a different place under the same name is a replacement.) **Among identical parts** (the fingerprint is
    shared by two or more part siblings, old or new) the placement must be unchanged: CAD systems number
    duplicate labels (`Bolt`, `Bolt001`, …) and FreeCAD gives a new part a deleted part's label
-   ([ADR 0009](../adr/0009-unique-names-among-identical-parts.md)).
+   ([ADR 0009](../adr/0009-unique-names-among-identical-parts.md)). Not used for solids an assembly carries
+   itself (below).
 4. **renamed** — parts only: same fingerprint and placement, unique both ways, the old name does not occur among
    the new siblings and the new name does not occur among the old siblings.
 
 Leftover old occurrences: **ambiguous** if a new sibling of the same kind has the same name or (parts) the same
 fingerprint, otherwise **removed**. Leftover new occurrences are **added**. Descendants of an unmatched
 occurrence are removed with it.
+
+**Solids an assembly carries itself** (not components of it) are read as separate parts with `origin`
+`assembly_geometry` ([ADR 0011](../adr/0011-solids-written-directly-in-an-assembly.md)). They have no placement of
+their own, so an unchanged placement is not evidence: only `exact` and `renamed` match them. Occurrences of
+different `origin` are never matched to each other.
 
 | Result | Edits on the old prim path |
 |---|---|

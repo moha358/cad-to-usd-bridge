@@ -316,7 +316,6 @@ def test_walkthrough_guide(tmp_path):
 
 
 # ------------------------------------------------------------------ assembly-level solids
-@pytest.mark.skipif("origin" not in Occurrence.__dataclass_fields__, reason="needs geometric-ir 0.2")
 def test_part_map_origin_reaches_matching():
     """A moved solid of the assembly itself is held: its name alone is not evidence (geometric-ir ADR 0009)."""
     identity = [float(i % 5 == 0) for i in range(16)]
@@ -330,3 +329,15 @@ def test_part_map_origin_reaches_matching():
     new_root, new_fps = old_tree(records("elsewhere"))
     bolt = [d for d in match_occurrences(old_root, new_root, old_fps, new_fps) if d.name == "Bolt"]
     assert "matched" not in {d.status for d in bolt}
+
+
+def test_part_map_records_only_non_component_origin(tmp_path, monkeypatch):
+    def read_with_one_solid(*args):
+        scene = read_step(*args)
+        next(c for c in scene.root.children if c.is_part).origin = "assembly_geometry"
+        return scene
+
+    monkeypatch.setattr("cad_to_usd_bridge.project.read_step", read_with_one_solid)
+    update(GEARBOX / "revA.step", tmp_path / "model.usda")
+    recs = json.loads(ProjectFiles(tmp_path / "model.usda").partmap.read_text())["occurrences"]
+    assert [r["origin"] for r in recs if "origin" in r] == ["assembly_geometry"]

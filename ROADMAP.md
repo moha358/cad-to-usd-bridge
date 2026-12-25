@@ -32,7 +32,7 @@ applying; commands to list, restore, merge and drop held edits and to restore ba
 ## In development
 **v0.3 — built on geometric-ir.** STEP reading and occurrence matching come from
 [geometric-ir](https://github.com/moha358/geometric-ir), pinned to a release
-([ADR 0008](docs/adr/0008-read-and-match-through-geometric-ir.md); `v0.1.2` since [ADR 0009](docs/adr/0009-unique-names-among-identical-parts.md)). Gate: no change in `pixi run test` and
+([ADR 0008](docs/adr/0008-read-and-match-through-geometric-ir.md); `v0.1.3` since [ADR 0011](docs/adr/0011-solids-written-directly-in-an-assembly.md)). Gate: no change in `pixi run test` and
 `pixi run eval` results. On the generated pairs, decisions, part maps and USD output are identical to v0.2.
 Every import also writes the geometric-ir document of what was read and links USD prims and triangles to it;
 geometric-ir checks on that document map back to prims with `cad2usd locate`

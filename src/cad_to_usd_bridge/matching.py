@@ -77,9 +77,7 @@ def old_tree(records: list[OccRecord]) -> tuple[Occurrence, dict[str, str]]:
     for r in records:  # parents are recorded before their children
         pid = PersistentId(UUID_SCHEME, r.uuid) if r.uuid else None
         occ = Occurrence(r.path, r.name, r.kind, r.path if r.kind == "part" else None,
-                         tuple(float(v) for v in r.transform), None, "", pid)
-        if r.origin != "component":  # geometric-ir up to 0.1.2 has no origin and never records one
-            occ.origin = r.origin
+                         tuple(float(v) for v in r.transform), None, "", pid, origin=r.origin)
         nodes[r.path] = occ
         if r.parent is None:
             if root is not None:

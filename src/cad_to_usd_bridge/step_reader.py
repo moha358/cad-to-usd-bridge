@@ -94,7 +94,7 @@ def _node(occ: Occurrence) -> Node:
         uuid=pid.value if pid is not None and pid.scheme == UUID_SCHEME else None,
         children=[_node(c) for c in occ.children],
         occ_id=occ.occ_id,
-        origin=getattr(occ, "origin", "component"),  # not in geometric-ir up to 0.1.2
+        origin=occ.origin,
     )
 
 

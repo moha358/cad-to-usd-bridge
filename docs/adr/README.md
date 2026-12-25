@@ -14,3 +14,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0008](0008-read-and-match-through-geometric-ir.md) | Read STEP and match occurrences through geometric-ir | Accepted |
 | [0009](0009-unique-names-among-identical-parts.md) | FreeCAD revision pairs, and a unique name is not enough among identical parts | Accepted |
 | [0010](0010-link-usd-to-geometric-ir.md) | Write the geometric-ir document with the USD and link prims to it | Accepted |
+| [0011](0011-solids-written-directly-in-an-assembly.md) | Solids written directly in an assembly are separate parts | Accepted |
