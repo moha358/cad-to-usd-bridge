@@ -55,6 +55,7 @@ class Node:
     uuid: str | None = None  # AP242 persistent ID of this occurrence (NAUO), if the file has one
     children: list["Node"] = field(default_factory=list)
     occ_id: str = ""  # the IR occurrence this node was built from
+    origin: str = "component"  # "assembly_geometry": geometry the parent assembly carries itself
 
     @property
     def is_part(self) -> bool:
@@ -93,6 +94,7 @@ def _node(occ: Occurrence) -> Node:
         uuid=pid.value if pid is not None and pid.scheme == UUID_SCHEME else None,
         children=[_node(c) for c in occ.children],
         occ_id=occ.occ_id,
+        origin=getattr(occ, "origin", "component"),  # not in geometric-ir up to 0.1.2
     )
 
 

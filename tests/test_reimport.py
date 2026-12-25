@@ -313,3 +313,20 @@ def test_walkthrough_guide(tmp_path):
     quarantine = Sdf.Layer.FindOrOpen(str(files.quarantine))  # keep the layer alive while reading its specs
     held = quarantine.GetPrimAtPath("/Gearbox/Bolt_1")
     assert list(held.relationships["material:binding"].targetPathList.explicitItems) == [Sdf.Path("/Gearbox/UserLooks/Yellow")]
+
+
+# ------------------------------------------------------------------ assembly-level solids
+@pytest.mark.skipif("origin" not in Occurrence.__dataclass_fields__, reason="needs geometric-ir 0.2")
+def test_part_map_origin_reaches_matching():
+    """A moved solid of the assembly itself is held: its name alone is not evidence (geometric-ir ADR 0009)."""
+    identity = [float(i % 5 == 0) for i in range(16)]
+
+    def records(fingerprint: str) -> list[OccRecord]:
+        return [OccRecord("/A", None, "assembly", "A", None, ASSEMBLY_FP, identity),
+                OccRecord("/A/Bolt", "/A", "part", "Bolt", "Bolt", fingerprint, identity,
+                          origin="assembly_geometry")]
+
+    old_root, old_fps = old_tree(records("here"))
+    new_root, new_fps = old_tree(records("elsewhere"))
+    bolt = [d for d in match_occurrences(old_root, new_root, old_fps, new_fps) if d.name == "Bolt"]
+    assert "matched" not in {d.status for d in bolt}

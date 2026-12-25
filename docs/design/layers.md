@@ -14,7 +14,7 @@ Status: **implemented** (`src/cad_to_usd_bridge/project.py`, `cad2usd update`). 
 | `model.edits.usda` | **user** | created empty on first import; afterwards the tool only **removes** quarantined prim specs from it | production overrides (`over` prims, your own materials, …) |
 | `model.quarantine.usda` | tool, for the user | when edits are held | held edits, with reason (`customData.cadBridgeQuarantine`). **Not** a sublayer: not composed |
 | `model.ir.json` | tool | every import (rewritten) | the [geometric-ir](https://github.com/moha358/geometric-ir) document of the STEP file as read: assembly, B-Rep summary per definition, and the approximation of the meshes in `model.geom.usda`, face by face. The generated layer links to it ([ADR 0010](../adr/0010-link-usd-to-geometric-ir.md)) |
-| `model.partmap.json` | tool | every import | per occurrence: prim path, parent, kind, name, definition name, shape fingerprint, placement, UUID; retired paths; revision |
+| `model.partmap.json` | tool | every import | per occurrence: prim path, parent, kind, name, definition name, shape fingerprint, placement, UUID, and `origin` for geometry an assembly carries itself (geometric-ir 0.2); retired paths; revision |
 | `model.report.json` | tool | every import | decisions, held edits, kept edits on changed parts, warnings |
 | `model.backups/NNN/` | tool | before every re-import | edits, quarantine and part map as they were before revision NNN+1 |
 | `model.backups/NNN-held/`, `NNN-before-restore/` | tool | before `cad2usd held restore/drop`, `cad2usd backups restore` | the same files, before that change (`.2`, `.3`… if the name is taken) |

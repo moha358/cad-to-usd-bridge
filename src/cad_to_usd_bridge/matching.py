@@ -45,6 +45,9 @@ class OccRecord:
     fingerprint: str
     transform: list[float]  # 16 values, row-major
     uuid: str | None = None
+    # "component" | "assembly_geometry" (geometric-ir ADR 0009). Left out of the part map when
+    # "component", so maps of files without assembly-level solids are unchanged.
+    origin: str = "component"
 
     @property
     def leaf(self) -> str:
@@ -75,6 +78,8 @@ def old_tree(records: list[OccRecord]) -> tuple[Occurrence, dict[str, str]]:
         pid = PersistentId(UUID_SCHEME, r.uuid) if r.uuid else None
         occ = Occurrence(r.path, r.name, r.kind, r.path if r.kind == "part" else None,
                          tuple(float(v) for v in r.transform), None, "", pid)
+        if r.origin != "component":  # geometric-ir up to 0.1.2 has no origin and never records one
+            occ.origin = r.origin
         nodes[r.path] = occ
         if r.parent is None:
             if root is not None:

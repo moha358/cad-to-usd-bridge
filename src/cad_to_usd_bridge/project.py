@@ -324,10 +324,13 @@ def update(step: str | Path, root: str | Path, settings: ConvertSettings = Conve
 
     def record(node: Node, parent: str | None) -> None:
         p = path_of[id(node)]
-        recs.append(vars(OccRecord(p, parent, "part" if node.is_part else "assembly", node.name,
-                                   scene.definitions[node.definition].name if node.is_part else None,
-                                   fps[node.definition] if node.is_part else ASSEMBLY_FP,
-                                   [v for row in node.transform for v in row], node.uuid)))
+        rec = vars(OccRecord(p, parent, "part" if node.is_part else "assembly", node.name,
+                             scene.definitions[node.definition].name if node.is_part else None,
+                             fps[node.definition] if node.is_part else ASSEMBLY_FP,
+                             [v for row in node.transform for v in row], node.uuid, node.origin))
+        if rec["origin"] == "component":
+            del rec["origin"]
+        recs.append(rec)
         for c in node.children:
             record(c, p)
 
